@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PVQC 專業英文練習</title>
+__HEAD__<script>try { const mode = (JSON.parse(localStorage.getItem('pvqc-edu-v2')) || {}).theme || (JSON.parse(localStorage.getItem('pvqc-ai-v1')) || {}).theme; if (mode) document.documentElement.dataset.theme = mode; } catch {}</script>
+<style>
+__STYLE__
+  .hero .wrap { padding-bottom:32px; }
+  .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; max-width:760px; margin:0 auto; }
+  .choice { display:grid; gap:4px; align-content:start; padding:24px; color:inherit; text-decoration:none; }
+  .choice:hover { border-color:var(--blue); background:var(--soft); }
+  .choice .btn { justify-self:start; margin-top:14px; min-height:44px; }
+  .note { max-width:760px; margin:18px auto 0; }
+  @media(max-width:700px) { .hero .wrap { padding-bottom:16px; } h1 { font-size:24px; } .choice { padding:18px; } footer { padding-bottom:calc(20px + env(safe-area-inset-bottom)); } }
+</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap"><p class="subject">專業級單字練習</p><h1>PVQC 專業英文練習</h1></div></header>
+  <main class="wrap">
+    <div class="choices">
+      <a class="panel choice" href="edu/"><h2>教育類</h2><span class="sub">550 字，15 類情境</span><span class="sub" id="edu-progress">還沒開始</span><span class="btn primary">練習教育類</span></a>
+      <a class="panel choice" href="ai/"><h2>人工智慧類</h2><span class="sub">349 字，12 類情境</span><span class="sub" id="ai-progress">還沒開始</span><span class="btn primary">練習人工智慧類</span></a>
+    </div>
+    <p class="sub note">兩類的練習紀錄分開保存在這台裝置，不會同步到其他裝置。</p>
+    <p class="sub note" id="offline-state" role="status"></p>
+  </main>
+  <footer class="wrap">詞彙與單字發音取自 GLAD 官方資料，字母與中文發音為 Mac 語音合成。</footer>
+  <script>
+  'use strict';
+  function showProgress() {
+    for (const [id, key, total] of [['edu', 'pvqc-edu-v2', 550], ['ai', 'pvqc-ai-v1', 349]]) {
+      let store = {};
+      try { store = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+      const items = Object.values(store.words || {});
+      if (items.length) document.getElementById(`${id}-progress`).textContent = `已測過 ${items.length}／${total} 字，錯題 ${items.filter(item => item.weak).length} 個`;
+    }
+  }
+  showProgress();
+  addEventListener('pageshow', showProgress);
+__OFFLINE__  showOffline('./', ['./', 'edu/', 'ai/'], '兩類都已可離線使用。');
+  </script>
+</body>
+</html>

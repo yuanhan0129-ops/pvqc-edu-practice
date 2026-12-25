@@ -6,7 +6,16 @@ work = here.parent
 site = here / 'site'
 site.mkdir(exist_ok=True)
 rows = json.loads((work / 'vocab.json').read_text())
-words = json.dumps([{k: r[k] for k in ('en', 'zh', 'pos', 'alternate', 'number')} for r in rows], ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+# scenes.json：15 類情境分組，字序即練習順序；每個字必須剛好出現一次
+scenes, rank = {}, 0
+for i, theme in enumerate(json.loads((here / 'scenes.json').read_text()), 1):
+    for j, part in enumerate(theme['parts'], 1):
+        for en in part['words']:
+            rank += 1
+            assert en not in scenes, en
+            scenes[en] = {'scene': f'{i}-{j}', 'rank': rank, 'theme': theme['theme'], 'part': part['name']}
+assert set(scenes) == {r['en'] for r in rows}
+words = json.dumps([{**{k: r[k] for k in ('en', 'zh', 'pos', 'alternate', 'number')}, **scenes[r['en']]} for r in rows], ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 page = (here / 'template.html').read_text()
 for key, value in (('__WORD_DATA__', words), ('__AUDIO_DATA__', (work / 'audio.json').read_text()), ('__SPELL_DATA__', (work / 'spell-audio.json').read_text())):
     assert page.count(key) == 1, key

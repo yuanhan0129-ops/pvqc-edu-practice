@@ -1,0 +1,511 @@
+[
+ {
+  "theme": "AI 概念與類型",
+  "parts": [
+   {
+    "name": "AI 類型與代表",
+    "words": [
+     "AI",
+     "artificial",
+     "intelligence",
+     "intelligent",
+     "smart",
+     "AGI",
+     "strong",
+     "ANI",
+     "weak",
+     "narrow",
+     "MI",
+     "IM",
+     "machine",
+     "computer",
+     "DAI",
+     "MAS",
+     "agent",
+     "AAAI",
+     "Turing",
+     "AlphaGo",
+     "AIY"
+    ]
+   },
+   {
+    "name": "心智、自主與特性",
+    "words": [
+     "cognitive",
+     "consciousness",
+     "awareness",
+     "thinking",
+     "behavior",
+     "action",
+     "motivated",
+     "skill",
+     "adaptive",
+     "automatic",
+     "autonomic",
+     "autonomous",
+     "self-directed",
+     "holon",
+     "natural",
+     "nature",
+     "real",
+     "new",
+     "contemporary",
+     "ubiquitous",
+     "overall"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "機器學習與神經網路",
+  "parts": [
+   {
+    "name": "學習與訓練",
+    "words": [
+     "learning",
+     "train",
+     "training",
+     "supervise",
+     "unsupervised",
+     "reinforcement",
+     "rote",
+     "EBL",
+     "deep",
+     "guidance",
+     "label",
+     "class",
+     "classification",
+     "clustering",
+     "pattern",
+     "recognize",
+     "action recognition",
+     "prediction",
+     "test data",
+     "precision",
+     "confidence",
+     "bias"
+    ]
+   },
+   {
+    "name": "神經網路",
+    "words": [
+     "neural",
+     "neuron",
+     "nerve",
+     "network",
+     "ANN",
+     "CNN",
+     "RNN",
+     "DNN",
+     "DBN",
+     "convolution",
+     "feature map",
+     "activation",
+     "threshold",
+     "input",
+     "multi-layer",
+     "intermediate",
+     "tensor",
+     "TensorFlow"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "演算法與樹狀結構",
+  "parts": [
+   {
+    "name": "演算法",
+    "words": [
+     "algorithm",
+     "heuristic",
+     "ACO",
+     "ant",
+     "colony",
+     "swarm",
+     "swarm behavior",
+     "PSO",
+     "particle",
+     "SA",
+     "annealing",
+     "simulated",
+     "KNN",
+     "nearest",
+     "neighbor",
+     "genetic",
+     "Bayesian",
+     "fuzzy",
+     "recursive"
+    ]
+   },
+   {
+    "name": "樹狀結構與模型",
+    "words": [
+     "branch",
+     "leaf",
+     "root",
+     "trunk",
+     "node",
+     "DENDRAL",
+     "base",
+     "binary",
+     "structure",
+     "graph",
+     "graphic",
+     "modeling",
+     "transformation",
+     "transition"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "推理、知識與決策",
+  "parts": [
+   {
+    "name": "知識與專家系統",
+    "words": [
+     "knowledge",
+     "expert",
+     "expertise",
+     "specialist",
+     "analyst",
+     "scientist",
+     "engineer",
+     "domain",
+     "engine",
+     "shell",
+     "rule",
+     "fact",
+     "representation",
+     "frame",
+     "slot",
+     "inheritance",
+     "event",
+     "scenario",
+     "context"
+    ]
+   },
+   {
+    "name": "推理與決策",
+    "words": [
+     "inference",
+     "logic",
+     "causal",
+     "non-causal",
+     "evidence",
+     "empirical",
+     "assumption",
+     "condition",
+     "uncertain",
+     "pseudo",
+     "explanation",
+     "analytic",
+     "assessment",
+     "decision",
+     "governance",
+     "bottleneck"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "大數據與資料處理",
+  "parts": [
+   {
+    "name": "大數據與資料探勘",
+    "words": [
+     "big data",
+     "volume",
+     "velocity",
+     "variety",
+     "veracity",
+     "value",
+     "data",
+     "database",
+     "unstructured",
+     "semi-structured",
+     "cleansing",
+     "enriched",
+     "mining",
+     "granularity",
+     "retrieval",
+     "IR",
+     "OLAP",
+     "visualization"
+    ]
+   },
+   {
+    "name": "資料容量與數位資訊",
+    "words": [
+     "GB",
+     "gigabyte",
+     "TB",
+     "terabyte",
+     "PB",
+     "petabyte",
+     "information",
+     "informatics",
+     "digital",
+     "digitalize",
+     "electronic",
+     "stream",
+     "sharing",
+     "resource"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "數學與統計",
+  "parts": [
+   {
+    "name": "數學與統計",
+    "words": [
+     "mathematics",
+     "calculus",
+     "function",
+     "curve",
+     "linear",
+     "nonlinear",
+     "numerical",
+     "computational",
+     "computing",
+     "statistics",
+     "statistical",
+     "probability",
+     "random",
+     "distribution",
+     "sampling",
+     "variance",
+     "correlation",
+     "correlationship",
+     "association",
+     "relationship"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "語言與語音",
+  "parts": [
+   {
+    "name": "語言、語音與對話",
+    "words": [
+     "language",
+     "linguistic",
+     "NLP",
+     "corpus",
+     "semantic",
+     "syntax",
+     "parse",
+     "translation",
+     "speech",
+     "voice",
+     "sound",
+     "listening",
+     "oral",
+     "fluent",
+     "dialogue",
+     "session",
+     "chatbots",
+     "interaction",
+     "interactive"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "影像與虛擬實境",
+  "parts": [
+   {
+    "name": "影像與虛擬實境",
+    "words": [
+     "image",
+     "vision",
+     "pixel",
+     "blob",
+     "blur",
+     "surface",
+     "object",
+     "perceptible",
+     "monitor",
+     "CCD",
+     "CMOS",
+     "AR",
+     "augmented",
+     "VR",
+     "virtual",
+     "MR",
+     "SR",
+     "substitutional",
+     "physical"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "程式、硬體與雲端",
+  "parts": [
+   {
+    "name": "程式與硬體",
+    "words": [
+     "program",
+     "programming",
+     "coding",
+     "software",
+     "system",
+     "technology",
+     "encapsulation",
+     "polymorphism",
+     "embedded",
+     "CPU",
+     "GPU",
+     "memory",
+     "PCB",
+     "integrated",
+     "integration",
+     "seamless",
+     "multifunctional"
+    ]
+   },
+   {
+    "name": "雲端與平臺服務",
+    "words": [
+     "cloud",
+     "IaaS",
+     "PaaS",
+     "SaaS",
+     "service",
+     "infrastructure",
+     "platform",
+     "virtualization",
+     "distributed",
+     "user",
+     "demand",
+     "online",
+     "open"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "物聯網、網路與資安",
+  "parts": [
+   {
+    "name": "物聯網與感測定位",
+    "words": [
+     "IoT",
+     "AIoT",
+     "interconnected",
+     "instrumented",
+     "HA",
+     "sensor",
+     "transducer",
+     "signal",
+     "RFID",
+     "radio",
+     "GPS",
+     "positioning",
+     "GIS",
+     "geographic",
+     "RS",
+     "remote",
+     "omnidirectional",
+     "environment",
+     "global"
+    ]
+   },
+   {
+    "name": "網路與資安",
+    "words": [
+     "Internet",
+     "web",
+     "hyperlink",
+     "mail",
+     "push",
+     "IP",
+     "TCP",
+     "transmission",
+     "firewall",
+     "security",
+     "safety",
+     "protection",
+     "GDPR",
+     "trust",
+     "reliability"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "智慧製造、交通與商業",
+  "parts": [
+   {
+    "name": "智慧製造與機器人",
+    "words": [
+     "manufacture",
+     "production",
+     "IMS",
+     "CIMS",
+     "NC",
+     "CNC",
+     "DNC",
+     "control",
+     "SMT",
+     "print",
+     "bearing",
+     "robot",
+     "robotics",
+     "charge",
+     "energy",
+     "sustainability"
+    ]
+   },
+   {
+    "name": "交通與商業",
+    "words": [
+     "ITS",
+     "ATP",
+     "transport",
+     "transportation",
+     "mobility",
+     "destination",
+     "BI",
+     "business intelligence",
+     "CRM",
+     "customer",
+     "management",
+     "retailing",
+     "shopping",
+     "Nike"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "智慧醫療",
+  "parts": [
+   {
+    "name": "智慧醫療",
+    "words": [
+     "eHealth",
+     "health",
+     "medical",
+     "EHRs",
+     "EMRs",
+     "diagnosis",
+     "coronary",
+     "remediation",
+     "EBM",
+     "Medline",
+     "genome",
+     "HGP",
+     "WHO",
+     "CDC",
+     "AMA"
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,772 @@
+[
+ {
+  "theme": "學校類型與學制",
+  "parts": [
+   {
+    "name": "學校與入學畢業",
+    "words": [
+     "education",
+     "academic institute",
+     "school",
+     "playschool",
+     "preschool",
+     "kindergarten school",
+     "elementary school",
+     "secondary",
+     "junior high school",
+     "high school",
+     "senior high school",
+     "college",
+     "university",
+     "higher education",
+     "preparatory school",
+     "private school",
+     "independent school",
+     "UNESCO",
+     "home education",
+     "homeschool",
+     "home-based learning",
+     "entrance",
+     "registration",
+     "need to attend registration",
+     "drop out",
+     "graduating class",
+     "graduation"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "校園場所",
+  "parts": [
+   {
+    "name": "教室與室內空間",
+    "words": [
+     "classroom",
+     "music room",
+     "language lab",
+     "science lab.",
+     "laboratory",
+     "media center",
+     "library",
+     "study room",
+     "auditorium",
+     "multipurpose rooms",
+     "cafeteria",
+     "nurse's office",
+     "student center",
+     "principal office",
+     "dean office",
+     "teachers' office",
+     "office",
+     "conference room",
+     "break room",
+     "office cubicle",
+     "cubicle",
+     "low partition",
+     "partition",
+     "hallway",
+     "school gate"
+    ]
+   },
+   {
+    "name": "運動場地與戶外",
+    "words": [
+     "playground",
+     "playing field",
+     "sport field",
+     "track",
+     "gym",
+     "gymnasium",
+     "basketball court",
+     "baseball field",
+     "football field",
+     "golf course",
+     "tennis court",
+     "swimming pool",
+     "statue",
+     "beacon",
+     "school bus",
+     "take the bus back to school",
+     "community"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "文具、教具與設備",
+  "parts": [
+   {
+    "name": "文具與制服",
+    "words": [
+     "book bag",
+     "pencil box",
+     "pencil",
+     "eraser",
+     "colored pencil",
+     "crayon",
+     "scissors",
+     "triangle",
+     "desk pad",
+     "notebook",
+     "homework book",
+     "sketchbook",
+     "post-it note",
+     "file folder",
+     "magnet",
+     "uniform",
+     "school uniform"
+    ]
+   },
+   {
+    "name": "書籍與刊物",
+    "words": [
+     "textbook",
+     "reference book",
+     "picture book",
+     "a coloring book",
+     "novel",
+     "journal",
+     "magazine",
+     "weekly publication",
+     "monthly publication",
+     "quarterly publication",
+     "reading list",
+     "library card",
+     "bookshelf",
+     "author",
+     "writer",
+     "editor",
+     "reader",
+     "reviewer"
+    ]
+   },
+   {
+    "name": "教室設施",
+    "words": [
+     "blackboard",
+     "chalkboard",
+     "blackboard eraser",
+     "whiteboard",
+     "desk",
+     "desks and chairs",
+     "desk lamp",
+     "meeting table",
+     "locker",
+     "wastepaper basket",
+     "ladder",
+     "globe",
+     "world map",
+     "bell"
+    ]
+   },
+   {
+    "name": "電子設備",
+    "words": [
+     "projector",
+     "screen",
+     "speaker",
+     "copy machine",
+     "printer",
+     "fax machine",
+     "paper shredder",
+     "CD burner",
+     "telephone",
+     "vending machine",
+     "hardware",
+     "software",
+     "wireless",
+     "computer virus"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "教職員與職稱",
+  "parts": [
+   {
+    "name": "老師與輔導人員",
+    "words": [
+     "teacher",
+     "educator",
+     "teacher training",
+     "class teacher",
+     "homeroom teacher",
+     "schoolmistress",
+     "a stand-in teacher",
+     "substitute teacher",
+     "supply teacher",
+     "student teacher",
+     "teaching assistant",
+     "mentor",
+     "counsellor",
+     "school nurse"
+    ]
+   },
+   {
+    "name": "大學教師與主管",
+    "words": [
+     "instructor",
+     "lecturer",
+     "assistant professor",
+     "associate professor",
+     "professor",
+     "chair professor",
+     "chair",
+     "principal",
+     "prefect",
+     "president",
+     "vice president",
+     "chief secretary",
+     "secretary",
+     "faculty",
+     "staff"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "學生與同儕",
+  "parts": [
+   {
+    "name": "學生身分",
+    "words": [
+     "student",
+     "schoolgirl",
+     "preschooler",
+     "adolescent",
+     "act in an adolescent way",
+     "freshman",
+     "sophomore",
+     "underclassman",
+     "senior",
+     "undergraduate",
+     "big brother",
+     "big sister",
+     "big man on campus",
+     "scholar",
+     "cadet",
+     "apprenticeship"
+    ]
+   },
+   {
+    "name": "同學與宿舍",
+    "words": [
+     "classmate",
+     "class member",
+     "newcomers",
+     "the newcomers in our class",
+     "class clown",
+     "teacher's pet",
+     "know-it-all",
+     "roommate",
+     "boarder",
+     "house captain",
+     "bunk bed",
+     "sleep on the top bunk",
+     "sleep tight",
+     "make the bed"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "科目與課程",
+  "parts": [
+   {
+    "name": "各科科目",
+    "words": [
+     "mathematics",
+     "science",
+     "biology",
+     "chemistry",
+     "physics",
+     "geography",
+     "history",
+     "art",
+     "drawing",
+     "literature",
+     "philosophy",
+     "psychology",
+     "physical education",
+     "technology"
+    ]
+   },
+   {
+    "name": "語言與課程",
+    "words": [
+     "foreign language",
+     "Chinese",
+     "English",
+     "French",
+     "Spanish",
+     "Latin",
+     "Japanese",
+     "course",
+     "curriculum",
+     "lesson",
+     "class",
+     "class schedule",
+     "major",
+     "optional",
+     "option",
+     "approved course"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "上課與學習活動",
+  "parts": [
+   {
+    "name": "作業與報告",
+    "words": [
+     "homework",
+     "assignment",
+     "turn in your homework",
+     "hand in",
+     "due in",
+     "deadline",
+     "overdue",
+     "exercise",
+     "task",
+     "project",
+     "essay",
+     "book report",
+     "dissertation"
+    ]
+   },
+   {
+    "name": "上課與讀書",
+    "words": [
+     "open your book",
+     "take notes",
+     "attention",
+     "sit straight",
+     "take your seat",
+     "solemn silence",
+     "lecture",
+     "makes the lectures so fascinating",
+     "so fascinating",
+     "practice our speech",
+     "start something off",
+     "preview",
+     "prep",
+     "review",
+     "revision",
+     "brush up on",
+     "hit the books",
+     "self study",
+     "e-learning",
+     "team learning",
+     "reflect",
+     "all work and no play makes Jack a dull boy",
+     "school of hard knocks"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "考試、評量與成績",
+  "parts": [
+   {
+    "name": "考試與成績",
+    "words": [
+     "quiz",
+     "examine",
+     "examinee",
+     "examiner",
+     "proctor",
+     "close-book test",
+     "open-book test",
+     "hand out these exam copies",
+     "cheat",
+     "assessment",
+     "continuous assessment",
+     "evaluation",
+     "diagnostic",
+     "item analysis",
+     "grade",
+     "score",
+     "pass",
+     "pass with flying colors",
+     "fail",
+     "achievement"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "出缺席、紀律與獎懲",
+  "parts": [
+   {
+    "name": "出席與翹課",
+    "words": [
+     "attend",
+     "attendance",
+     "present",
+     "roll call",
+     "show up",
+     "turn up",
+     "in the flesh",
+     "make it in time",
+     "make it on time",
+     "Nobody here on time!",
+     "late",
+     "turn up late",
+     "absence",
+     "absent",
+     "miss",
+     "skip class",
+     "skip",
+     "often skipped school",
+     "cut school",
+     "hooky",
+     "play truant from school",
+     "truant",
+     "skive",
+     "skive off English",
+     "abscond"
+    ]
+   },
+   {
+    "name": "紀律與獎懲",
+    "words": [
+     "behavior",
+     "misbehavior",
+     "clown around",
+     "discipline",
+     "detention",
+     "punish",
+     "removed from class",
+     "honest",
+     "ethic",
+     "school motto",
+     "school assembly",
+     "competition",
+     "contest",
+     "competitive",
+     "betterness",
+     "prize",
+     "reward",
+     "award",
+     "annual award",
+     "award ceremony",
+     "scholarship"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "提問、回答與論辯",
+  "parts": [
+   {
+    "name": "提問與回答",
+    "words": [
+     "question",
+     "problem",
+     "difficult",
+     "query",
+     "enquiry",
+     "interrogate",
+     "interrogation",
+     "cross examine",
+     "give the third degree to him",
+     "grill",
+     "pump",
+     "canvass",
+     "answer",
+     "reply",
+     "respond",
+     "explanation",
+     "solution",
+     "resolution",
+     "find the key to the question",
+     "right",
+     "wrong",
+     "mistake",
+     "certain",
+     "sure",
+     "make sure"
+    ]
+   },
+   {
+    "name": "論辯與共識",
+    "words": [
+     "argument",
+     "debate",
+     "dispute",
+     "conflict",
+     "back up arguments with facts and quotations",
+     "justify",
+     "rebut",
+     "refute",
+     "retort",
+     "repost",
+     "conclusion",
+     "come to a conclusion",
+     "consensus",
+     "consensual",
+     "concordance"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "研究與統計",
+  "parts": [
+   {
+    "name": "研究方法與統計",
+    "words": [
+     "experiment",
+     "piece of research",
+     "analysis",
+     "data-driven",
+     "questionnaire",
+     "questionnaire method",
+     "conduct a questionnaire",
+     "survey",
+     "measurement",
+     "criterion",
+     "indicator",
+     "norm",
+     "reliability",
+     "validity",
+     "coefficient",
+     "correlation",
+     "biserial",
+     "variation",
+     "convergent",
+     "confluent",
+     "conjunctive",
+     "induction",
+     "paradigm"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "教育理論與心理",
+  "parts": [
+   {
+    "name": "認知與學習心理",
+    "words": [
+     "cognition",
+     "cognitive",
+     "consciousness",
+     "perceive",
+     "intelligence",
+     "chunking",
+     "declarative",
+     "crystallize",
+     "conservation",
+     "adaptation",
+     "experiential",
+     "extension",
+     "ascribe",
+     "attribution",
+     "labeling",
+     "reinforcement",
+     "confidence",
+     "competence",
+     "competency",
+     "enrichment",
+     "remedial",
+     "remedial treatment",
+     "remedial path",
+     "remedy",
+     "clinical"
+    ]
+   },
+   {
+    "name": "教育思潮與社會",
+    "words": [
+     "pedagogy",
+     "education theory",
+     "constructivism",
+     "constructivist",
+     "Bereday",
+     "hedonism",
+     "authoritarian",
+     "authoritarianism",
+     "individualism",
+     "centrism",
+     "colonialism",
+     "globalization",
+     "socialization",
+     "society",
+     "freedom",
+     "religious",
+     "identity",
+     "segregation",
+     "compensatory",
+     "authentic",
+     "ecological",
+     "ecosystem",
+     "environment"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "行政與職場",
+  "parts": [
+   {
+    "name": "行政與管理",
+    "words": [
+     "accountability",
+     "effectiveness",
+     "efficacy",
+     "efficiency",
+     "benchmarking",
+     "benchmarks",
+     "BSC",
+     "leadership",
+     "power",
+     "empowerment",
+     "decentralization",
+     "site-based",
+     "collegial",
+     "team management",
+     "supervision",
+     "organize",
+     "integration",
+     "consolidation",
+     "continuity",
+     "core",
+     "contingency",
+     "contingent",
+     "measure",
+     "product",
+     "available"
+    ]
+   },
+   {
+    "name": "職場人物與求職",
+    "words": [
+     "superior",
+     "subordinate",
+     "supervisor",
+     "colleague",
+     "employee",
+     "corporate",
+     "customer",
+     "receptionist",
+     "reception counter",
+     "reception desk",
+     "job opening",
+     "vacancy",
+     "resume",
+     "interview",
+     "promotion",
+     "salary",
+     "bonus",
+     "layoff"
+    ]
+   },
+   {
+    "name": "上班日常",
+    "words": [
+     "punch in",
+     "punch out",
+     "time clock",
+     "work overtime",
+     "work like a dog",
+     "work your fingers to the bone",
+     "donkey work",
+     "many hands make light work",
+     "piece of work",
+     "things to do",
+     "on file",
+     "make two side copies",
+     "give out",
+     "leave",
+     "take a vacation to Bali"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "健康與醫療",
+  "parts": [
+   {
+    "name": "生病與服藥",
+    "words": [
+     "illness",
+     "sick",
+     "unwell",
+     "sick leave",
+     "sore throat",
+     "thermometer",
+     "take your temperature",
+     "put the thermometer under tongue",
+     "cold medicine",
+     "stomach medicine",
+     "medicine for constipation",
+     "throat lozenge",
+     "take a medicine",
+     "take a multivitamin",
+     "vitamin",
+     "therapy",
+     "to ease the pain"
+    ]
+   },
+   {
+    "name": "急救與外用藥品",
+    "words": [
+     "bandage",
+     "Band-Aid",
+     "gauze",
+     "medicine tape",
+     "medicine patch",
+     "put a medicated patch",
+     "put a medicated patch on your arm",
+     "ointment",
+     "antiseptic solution",
+     "eye drops",
+     "Q-tip",
+     "surgical mask",
+     "surgical tweezers",
+     "tweezers",
+     "bug spray"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "運動、遊戲與玩具",
+  "parts": [
+   {
+    "name": "運動、遊戲與幼兒用品",
+    "words": [
+     "ball",
+     "badminton",
+     "baseball",
+     "baseball glove",
+     "dodge ball",
+     "football",
+     "gymnastics",
+     "track and field",
+     "the bars",
+     "cool down",
+     "jungle gym",
+     "swing",
+     "seesaw",
+     "sand play area",
+     "doll",
+     "teddy bear",
+     "radio-controlled car",
+     "toy car",
+     "toy block",
+     "origami",
+     "robot",
+     "monster",
+     "rattle",
+     "bib",
+     "crib",
+     "nursery"
+    ]
+   }
+  ]
+ }
+]

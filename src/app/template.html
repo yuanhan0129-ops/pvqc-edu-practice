@@ -211,16 +211,16 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     <p class="sr" id="audio-alert" role="status"></p>
     <section class="panel pad section" id="today" aria-labelledby="today-title">
       <div class="bar" style="padding:0"><div><h2 id="today-title">今日練習</h2><p id="today-count"></p></div>
-        <label class="stacked">組別 <select id="today-group" class="field"></select></label></div>
+        <div class="options" style="flex-wrap:nowrap;max-width:100%"><label class="stacked" id="group-by-box" style="flex:none">分組方式 <select id="group-by" class="field"><option value="scene">依情境</option><option value="alpha">依字母</option></select></label><label class="stacked" style="min-width:0">組別 <select id="today-group" class="field"></select></label></div></div>
       <ol id="today-steps" class="steps"></ol>
       <button type="button" class="btn primary" id="today-next" hidden>練下一組</button>
-      <p class="sub">每天 4 組，6 天走完 550 字，最後一天做完整模擬測驗。</p>
+      <p class="sub" id="today-plan">每天 4 組，6 天走完 550 字，最後一天做完整模擬測驗。</p>
       <p class="sub" id="offline-state" role="status"></p>
     </section>
     <section class="panel" id="dictionary" aria-labelledby="dict-title" hidden>
       <div class="bar">
         <div><h2 id="dict-title" tabindex="-1">英中單字表</h2><p id="match-count" role="status">載入詞彙中</p></div>
-        <div class="filters"><input id="search" class="field" type="search" aria-label="搜尋英文或中文" placeholder="搜尋英文或中文" autocomplete="off"><select id="dict-pos" class="field" aria-label="詞性"><option value="">全部詞性</option><option value="n.">名詞</option><option value="v.">動詞</option><option value="adj.">形容詞</option><option value="phr.">片語</option></select><select id="dict-state" class="field" aria-label="學習狀態"><option value="">全部狀態</option><option value="known">已背好</option><option value="unknown">未背好</option><option value="weak">錯題</option></select></div>
+        <div class="filters"><input id="search" class="field" type="search" aria-label="搜尋英文或中文" placeholder="搜尋英文或中文" autocomplete="off"><select id="dict-theme" class="field" aria-label="情境"><option value="">全部情境</option></select><select id="dict-pos" class="field" aria-label="詞性"><option value="">全部詞性</option><option value="n.">名詞</option><option value="v.">動詞</option><option value="adj.">形容詞</option><option value="phr.">片語</option></select><select id="dict-state" class="field" aria-label="學習狀態"><option value="">全部狀態</option><option value="known">已背好</option><option value="unknown">未背好</option><option value="weak">錯題</option></select></div>
       </div>
       <table aria-label="英中詞彙">
         <thead><tr><th class="num" scope="col">序號</th><th class="en" scope="col">英文</th><th class="pos" scope="col">詞性</th><th scope="col">中文釋義</th><th class="play" scope="col">發音／背好</th></tr></thead>
@@ -252,7 +252,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         <label class="stacked"><span>第 1 遍速度 <output id="spell-rate-out"></output></span><input id="spell-rate" type="range" min="0.5" max="2" step="0.1"></label>
         <label class="stacked"><span>第 2 遍起速度 <output id="spell-slow-out"></output></span><input id="spell-slow" type="range" min="0.4" max="2" step="0.1"></label>
         <label class="stacked"><span>字母間停頓 <output id="spell-gap-out"></output></span><input id="spell-gap" type="range" min="0" max="1" step="0.1"></label>
-        <label class="stacked">順序 <select id="spell-order" class="field"><option value="alpha">依序號</option><option value="random">隨機</option></select></label>
+        <label class="stacked">順序 <select id="spell-order" class="field"><option value="alpha">依順序</option><option value="random">隨機</option></select></label>
         <div><label class="check"><input type="checkbox" id="spell-read-zh">先唸中文</label><label class="check"><input type="checkbox" id="spell-auto">自動播下一個字</label></div>
       </div>
       </details>
@@ -351,7 +351,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
 
   /* ---------- 學習紀錄 ---------- */
   const storeKey = 'pvqc-edu-v2';
-  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, scope: 'all', order: 'alpha' } });
+  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', groupBy: 'scene', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, scope: 'all', order: 'alpha' } });
   let canSave = true;
   function loadStore() {
     const base = defaults();
@@ -376,33 +376,59 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   }
   const isWeak = word => Boolean(store.words[word.en]?.weak);
   const groupSize = 25;
-  const groupCount = Math.ceil(words.length / groupSize);
+  // 分組：依情境（單字帶有 scene 時才有）或依字母。兩種分組的編號不同，進度分開保存
+  const hasScenes = words.every(word => word.scene);
+  const sceneOrder = hasScenes ? [...words].sort((a, b) => a.rank - b.rank) : words;
+  const alphaGroups = Array.from({ length: Math.ceil(words.length / groupSize) }, (_, index) => {
+    const list = words.slice(index * groupSize, (index + 1) * groupSize);
+    return { id: `g${index + 1}`, label: `第 ${index + 1} 組`, detail: `${list[0].en} – ${list.at(-1).en}`, theme: '', list };
+  });
+  const sceneGroups = hasScenes ? [...new Set(sceneOrder.map(word => word.scene))].map(scene => {
+    const list = sceneOrder.filter(word => word.scene === scene);
+    return { id: `c${scene}`, label: `${scene} ${list[0].part}`, detail: `${list[0].theme}，${list.length} 字`, theme: list[0].theme, list };
+  }) : [];
+  const themeNames = [...new Set(sceneGroups.map(group => group.theme))];
+  const groupById = new Map([...alphaGroups, ...sceneGroups].map(group => [group.id, group]));
+  const byScene = () => hasScenes && store.groupBy !== 'alpha';
+  const currentGroups = () => byScene() ? sceneGroups : alphaGroups;
+  const orderedWords = () => byScene() ? sceneOrder : words;
   const choiceGoal = .8;
   const spellGoal = .6;
   const groupDone = id => store.groups[`${id}:choice`] >= choiceGoal && store.groups[`${id}:spell`] >= spellGoal;
   const dayKey = () => new Date().toLocaleDateString('sv');
   let todayGroup = '';
-  const groupWords = n => words.slice((n - 1) * groupSize, n * groupSize);
 
   function scopeWords(scope) {
-    if (scope === 'weak') return words.filter(isWeak);
-    if (scope === 'new') return words.filter(word => !store.words[word.en]);
-    if (scope === 'unknown') return words.filter(word => !known.has(word.en));
-    if (scope[0] === 'g') return groupWords(Number(scope.slice(1)));
-    return words;
+    if (scope === 'weak') return orderedWords().filter(isWeak);
+    if (scope === 'new') return orderedWords().filter(word => !store.words[word.en]);
+    if (scope === 'unknown') return orderedWords().filter(word => !known.has(word.en));
+    if (groupById.has(scope)) return groupById.get(scope).list;
+    if (scope[0] === 't') return sceneOrder.filter(word => word.theme === themeNames[scope.slice(1) - 1]);
+    return orderedWords();
+  }
+  function themeBox(theme, index, options) {
+    const box = make('optgroup');
+    box.label = `${index + 1} ${theme}`;
+    box.append(...options);
+    return box;
   }
   function fillScopes() {
     for (const id of ['spell-scope', 'card-scope', 'test-scope']) {
       const select = byId(id);
       const current = select.value || (id === 'spell-scope' ? store.player.scope : 'all');
       const items = [['all', '全部單字'], ['weak', '錯題'], ['new', '還沒測過'], ['unknown', '未標記已背好']];
-      for (let n = 1; n <= groupCount; n += 1) items.push([`g${n}`, `第 ${n} 組`]);
-      select.replaceChildren(...items.map(([value, label]) => {
+      const toOption = ([value, label]) => {
         const option = make('option', `${label}（${scopeWords(value).length}）`);
         option.value = value;
         return option;
-      }));
+      };
+      if (!byScene()) items.push(...alphaGroups.map(group => [group.id, group.label]));
+      select.replaceChildren(...items.map(toOption), ...(byScene() ? themeNames.map((theme, index) => {
+        const parts = sceneGroups.filter(group => group.theme === theme).map(group => [group.id, group.label]);
+        return themeBox(theme, index, [...(parts.length > 1 ? [[`t${index + 1}`, `${index + 1} 整類`]] : []), ...parts].map(toOption));
+      }) : []));
       select.value = current;
+      if (select.selectedIndex < 0) select.value = 'all';
     }
   }
 
@@ -475,7 +501,8 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const query = normalize(byId('search').value);
     const pos = byId('dict-pos').value;
     const state = byId('dict-state').value;
-    const found = words.filter(word => [word.en, word.zh, word.alternate].some(value => normalize(value).includes(query))
+    const theme = byId('dict-theme').value;
+    const found = (theme ? sceneOrder : words).filter(word => (!theme || word.theme === theme) && [word.en, word.zh, word.alternate].some(value => normalize(value).includes(query))
       && (!pos || word.pos.split('或').includes(pos))
       && (!state || (state === 'weak' ? isWeak(word) : known.has(word.en) === (state === 'known'))));
     page = Math.min(page, Math.max(0, Math.ceil(found.length / pageSize) - 1));
@@ -514,7 +541,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('prev-page').disabled = page === 0;
     byId('next-page').disabled = end >= found.length;
   }
-  for (const id of ['search', 'dict-pos', 'dict-state']) byId(id).addEventListener('input', () => { page = 0; drawDictionary(); });
+  for (const id of ['search', 'dict-theme', 'dict-pos', 'dict-state']) byId(id).addEventListener('input', () => { page = 0; drawDictionary(); });
   function changePage(increment) {
     page += increment;
     drawDictionary();
@@ -531,7 +558,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   let spellRound = 1;
   const spellRate = () => spellRound > 1 ? store.player.slow : store.player.rate;
   let builtFor = '';
-  const spellSetting = () => `${byId('spell-scope').value}|${byId('spell-order').value}`;
+  const spellSetting = () => `${byId('spell-scope').value}|${byId('spell-order').value}|${byScene()}`;
   const spellStale = () => builtFor !== spellSetting();
 
   function buildSpellList(first) {
@@ -660,7 +687,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         const finished = settings.auto;
         spelling = false;
         keepAwake(false);
-        if (finished && settings.scope[0] === 'g') { store.heard[settings.scope] = true; save(); }
+        if (finished && groupById.has(settings.scope)) { store.heard[settings.scope] = true; save(); }
         drawSpelling(finished ? '這個範圍播完了。' : '');
         return;
       }
@@ -1069,7 +1096,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       type, questions, answers: [],
       deadline: timed ? Date.now() + limit : 0,
       official: timed && scope === 'all' && count === 100 && type !== 'mixed',
-      group: scope[0] === 'g' && type !== 'mixed' && count === scopeWords(scope).length ? scope : '',
+      group: groupById.has(scope) && type !== 'mixed' && count === scopeWords(scope).length ? scope : '',
     };
     setup.hidden = true;
     content.hidden = false;
@@ -1130,16 +1157,14 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       : `測驗二～六最佳分數合計 ${sum}／500，${sum >= 440 ? '已達 440 分目標。' : `離 440 分目標還差 ${440 - sum} 分。`}`)
       + (low ? `有 ${low} 項未滿 70 分，每項都要 70 分以上。` : '');
 
-    byId('groups').replaceChildren(...Array.from({ length: groupCount }, (_, index) => {
-      const n = index + 1;
-      const list = groupWords(n);
+    byId('groups').replaceChildren(...currentGroups().map(({ id, label: name, detail }) => {
       const box = make('div', undefined, 'group');
-      box.append(make('strong', `第 ${n} 組`), make('span', `${list[0].en} – ${list.at(-1).en}`, 'sub'),
-        make('span', `選擇 ${stars(store.groups[`g${n}:choice`])}`), make('span', `拼寫 ${stars(store.groups[`g${n}:spell`])}`));
+      box.append(make('strong', name), make('span', detail, 'sub'),
+        make('span', `選擇 ${stars(store.groups[`${id}:choice`])}`), make('span', `拼寫 ${stars(store.groups[`${id}:spell`])}`));
       const actions = make('div', undefined, 'actions');
-      for (const [label, action] of [['拼讀', () => openSpellScope(`g${n}`)], ['選擇', () => openTest(`g${n}`, 'en-zh')], ['拼寫', () => openTest(`g${n}`, 'spell')]]) {
+      for (const [label, action] of [['拼讀', () => openSpellScope(id)], ['選擇', () => openTest(id, 'en-zh')], ['拼寫', () => openTest(id, 'spell')]]) {
         const control = button(label, action, 'small');
-        control.setAttribute('aria-label', `第 ${n} 組${label}`);
+        control.setAttribute('aria-label', `${name}，${label}`);
         actions.append(control);
       }
       box.append(actions);
@@ -1168,17 +1193,22 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
 
   /* ---------- 今日練習 ---------- */
   function openSpellAndPlay(scope) { openSpellScope(scope); startSpelling(); }
+  const alphaPlan = byId('today-plan').textContent;
   function drawToday() {
-    const all = Array.from({ length: groupCount }, (_, index) => `g${index + 1}`);
-    if (!todayGroup) todayGroup = all.find(id => !groupDone(id)) || 'g1';
+    const all = currentGroups().map(group => group.id);
+    if (!all.includes(todayGroup)) todayGroup = all.find(id => !groupDone(id)) || all[0];
     const id = todayGroup;
-    const doneToday = Object.values(store.done).filter(day => day === dayKey()).length;
-    byId('today-count').textContent = `今天完成 ${doneToday} 組，總進度 ${all.filter(groupDone).length}／${groupCount} 組`;
-    byId('today-group').replaceChildren(...all.map(item => {
-      const option = make('option', `第 ${item.slice(1)} 組${groupDone(item) ? ' ✓' : ''}`);
-      option.value = item;
+    const doneToday = all.filter(item => store.done[item] === dayKey()).length;
+    byId('today-count').textContent = `今天完成 ${doneToday} 組，總進度 ${all.filter(groupDone).length}／${all.length} 組`;
+    byId('today-plan').textContent = byScene() ? `每天 5 組，${Math.ceil(all.length / 5)} 天走完 ${words.length} 字，最後一天做完整模擬測驗。` : alphaPlan;
+    const toOption = group => {
+      const option = make('option', `${group.label}${groupDone(group.id) ? ' ✓' : ''}`);
+      option.value = group.id;
       return option;
-    }));
+    };
+    byId('today-group').replaceChildren(...(byScene()
+      ? themeNames.map((theme, index) => themeBox(theme, index, sceneGroups.filter(group => group.theme === theme).map(toOption)))
+      : alphaGroups.map(toOption)));
     byId('today-group').value = id;
     const percent = value => value === undefined ? '' : `，最佳 ${Math.round(value * 100)}%`;
     const choice = store.groups[`${id}:choice`];
@@ -1207,6 +1237,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('today-next').hidden = !groupDone(id) || !next;
   }
   byId('today-group').addEventListener('change', event => { todayGroup = event.target.value; drawToday(); });
+  byId('group-by').addEventListener('change', event => { store.groupBy = event.target.value; todayGroup = ''; save(); drawToday(); });
   byId('today-next').addEventListener('click', () => { todayGroup = ''; drawToday(); });
 
   /* ---------- 外觀 ---------- */
@@ -1227,6 +1258,9 @@ __APP_JS__
   byId('spell-read-letters').checked = store.player.letters;
   byId('spell-auto').checked = store.player.auto;
   byId('spell-order').value = store.player.order;
+  byId('group-by').value = byScene() ? 'scene' : 'alpha';
+  byId('group-by-box').hidden = byId('dict-theme').hidden = !hasScenes;
+  byId('dict-theme').append(...themeNames.map((theme, index) => { const option = make('option', `${index + 1} ${theme}`); option.value = theme; return option; }));
   save();
   showPlayerSettings();
   fillScopes();
