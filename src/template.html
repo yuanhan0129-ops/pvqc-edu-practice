@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PVQC 教育類專業級｜離線練習</title>
+__APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu-v2')).theme; if (mode) document.documentElement.dataset.theme = mode; } catch {}</script>
+<style>
+  :root { color-scheme:light; --paper:#f1f4f8; --ink:#152c45; --muted:#4c6076; --line:#dce4ee; --edge:#aebdd0; --blue:#1b58a0; --fill:#1b58a0; --fill2:#114780; --light:#eaf2fb; --soft:#f8faff; --navy:#132f50; --white:#fff; --good:#16623c; --bad:#a13832; --goodbg:#e1f4e9; --badbg:#fbe7e5; --now:#ffe58a; --nowline:#a97900; }
+  :root[data-theme=dark] { color-scheme:dark; --paper:#0f1722; --ink:#e6edf5; --muted:#a6b5c7; --line:#2b3a4d; --edge:#52667e; --blue:#8fbef6; --fill:#2b68b5; --fill2:#3a78c6; --light:#223246; --soft:#1b2736; --navy:#e6edf5; --white:#17212e; --good:#7fd6a4; --bad:#ffa39b; --goodbg:#173c2a; --badbg:#4a2321; --now:#6a5200; --nowline:#d9b23c; }
+  @media(prefers-color-scheme:dark) { :root:not([data-theme]) { color-scheme:dark; --paper:#0f1722; --ink:#e6edf5; --muted:#a6b5c7; --line:#2b3a4d; --edge:#52667e; --blue:#8fbef6; --fill:#2b68b5; --fill2:#3a78c6; --light:#223246; --soft:#1b2736; --navy:#e6edf5; --white:#17212e; --good:#7fd6a4; --bad:#ffa39b; --goodbg:#173c2a; --badbg:#4a2321; --now:#6a5200; --nowline:#d9b23c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif; }
+  button, input, select { font:inherit; }
+  button { cursor:pointer; }
+  button:disabled { opacity:.48; cursor:default; }
+  a { color:var(--blue); }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #417bc5; outline-offset:3px; }
+  [hidden] { display:none !important; }
+  .wrap { width:min(1040px,calc(100% - 64px)); margin:auto; }
+  .hero { color:#fff; background:linear-gradient(115deg,#122943 0,#1b426a 100%); }
+  .hero .wrap { padding:36px 0 0; }
+  .subject { margin:0 0 5px; color:#c9d9ec; font-size:14px; font-weight:650; letter-spacing:.06em; }
+  h1 { margin:0; font-size:clamp(31px,5vw,47px); line-height:1.18; letter-spacing:-.025em; }
+  h2 { margin:0; font-size:22px; line-height:1.35; }
+  .nav { display:flex; gap:8px; margin-top:29px; }
+  .nav button { border:0; border-radius:10px 10px 0 0; padding:10px 20px; background:transparent; color:#d5e3f4; font-weight:650; white-space:nowrap; }
+  .nav button:hover { background:#ffffff17; }
+  .nav button[aria-pressed=true] { color:var(--navy); background:var(--paper); }
+  main { padding:28px 0 28px; min-height:61vh; }
+  .panel { background:var(--white); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 28px #172e4608; }
+  .pad { padding:26px 28px; }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:20px 24px; }
+  .bar p, .sub { margin:4px 0 0; color:var(--muted); font-size:14px; }
+  .field { width:min(100%,360px); min-width:0; border:1px solid var(--edge); border-radius:8px; color:var(--ink); background:var(--white); padding:8px 12px; }
+  .field::placeholder { color:var(--muted); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:41px; padding:6px 14px; border:1px solid var(--edge); border-radius:8px; background:var(--white); color:var(--navy); font-weight:650; }
+  .btn:hover:not(:disabled) { background:var(--light); }
+  .btn.primary { background:var(--fill); border-color:var(--fill); color:#fff; }
+  .btn.primary:hover:not(:disabled) { background:var(--fill2); }
+  .btn.sound { color:var(--blue); width:46px; padding-inline:0; }
+  .btn.sound svg, .btn svg { width:19px; height:19px; }
+  table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  th, td { text-align:left; padding:10px 15px; overflow-wrap:anywhere; vertical-align:middle; }
+  th { background:var(--light); font-size:13px; color:var(--muted); }
+  td { border-bottom:1px solid var(--line); }
+  .num { width:66px; text-align:center; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .en { width:30%; }
+  .pos { width:113px; color:var(--muted); font-size:13px; }
+  .play { width:110px; text-align:center; }
+  .term { font-weight:680; }
+  tr:hover td { background:var(--soft); }
+  .footbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 24px; color:var(--muted); font-size:14px; }
+  .actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+  .options { display:flex; flex-wrap:wrap; align-items:end; gap:14px; }
+  label.stacked { display:grid; gap:4px; font-size:14px; color:var(--muted); }
+  .lesson { display:grid; justify-items:center; gap:12px; padding:30px 20px; text-align:center; border:1px solid var(--line); background:var(--soft); border-radius:14px; margin:20px 0; min-height:236px; }
+  .lesson h3, .prompt { margin:0; font-size:clamp(25px,5vw,40px); line-height:1.25; overflow-wrap:anywhere; }
+  .lesson p { margin:0; }
+  .lesson .actions { justify-content:center; }
+  .lesson form { justify-content:center; }
+  .answer { flex:1; min-width:150px; }
+  .feedback { margin:9px 0 0; color:var(--blue); }
+  .feedback:empty { margin:0; }
+  .good { color:var(--good); }
+  .wrong { color:var(--bad); }
+  .section { max-width:760px; margin:auto; }
+  .setup { margin-top:19px; }
+  .question-head { display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--muted); font-size:14px; }
+  .progress { margin:10px 0 0; height:7px; width:100%; accent-color:var(--blue); }
+  .question { margin:23px 0; }
+  .question .prompt { margin-bottom:13px; }
+  .picks { display:grid; gap:9px; margin-bottom:17px; }
+  .pick { justify-content:flex-start; text-align:left; min-width:0; padding:9px 11px; }
+  .pick[aria-pressed=true] { background:var(--light); border-color:var(--blue); outline:1px solid var(--blue); }
+  .pick .slot { display:inline-grid; place-items:center; flex:0 0 28px; height:28px; background:var(--light); border-radius:5px; margin-right:7px; }
+  .score { font-size:clamp(36px,7vw,58px); font-weight:750; line-height:1.15; margin:10px 0 16px; color:var(--blue); }
+  .review { padding:0; margin:0 0 18px; list-style:none; }
+  .review li { border-bottom:1px solid var(--line); padding:10px 0; }
+  footer { color:var(--muted); font-size:13px; padding-bottom:22px; }
+  footer a { margin-left:.45rem; }
+  .sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+  @media(max-width:700px) {
+    .wrap { width:calc(100% - 28px); }
+    .hero .wrap { padding-top:25px; }
+    .nav { gap:2px; margin-top:19px; }
+    .nav button { padding:9px 11px; }
+    main { padding-top:16px; }
+    .bar { align-items:flex-start; flex-direction:column; gap:12px; padding:16px; }
+    .pad, .footbar { padding:16px; }
+    th, td { padding:7px 8px; }
+    .num { width:43px; }
+    .en { width:32%; }
+    .pos { display:none; }
+    .play { width:55px; }
+    .btn.sound { width:37px; min-height:36px; }
+  }
+
+  .nav { overflow-x:auto; }
+  .play { width:140px; }
+  .play .btn { vertical-align:middle; }
+  .play .btn + .btn { margin-left:6px; }
+  .mark { width:46px; padding-inline:0; color:var(--muted); }
+  .mark[aria-pressed=true], .mark[aria-pressed=true]:hover:not(:disabled) { background:#16623c; border-color:#16623c; color:#fff; }
+  .word-link { border:0; padding:0; background:none; color:inherit; font:inherit; text-align:left; }
+  .word-link:hover { color:var(--blue); text-decoration:underline; }
+  .filters { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; }
+  .filters select { width:auto; }
+  .spell-card { gap:14px; }
+  #spell-zh, #spell-en { border-radius:8px; padding:2px 10px; }
+  #spell-zh { font-size:18px; }
+  .now { background:var(--now); }
+  .letters { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+  .letter { min-width:36px; padding:3px 7px; border:1px solid var(--line); border-radius:7px; background:var(--white); font-size:23px; font-weight:650; }
+  .letter.now { background:var(--now); border-color:var(--nowline); }
+  .gap { width:16px; }
+  #spell-note { min-height:26px; }
+  .settings { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+  .settings output { color:var(--ink); font-weight:650; }
+  .settings input[type=range] { width:100%; accent-color:var(--blue); }
+  .check { display:flex; align-items:center; gap:8px; }
+  .check input { width:18px; height:18px; accent-color:var(--blue); }
+  .pick { width:100%; }
+  .picks .actions { flex-wrap:nowrap; }
+  .pick:disabled { opacity:1; color:var(--ink); }
+  .pick.speaking { background:var(--now); border-color:var(--nowline); }
+  .pick.right { background:var(--goodbg); border-color:var(--good); }
+  .pick.miss { background:var(--badbg); border-color:var(--bad); }
+  .clock { font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:16px; margin:18px 0 30px; }
+  .totals strong { display:block; font-size:27px; line-height:1.3; }
+  .totals span { color:var(--muted); font-size:14px; }
+  .records h3 { margin:32px 0 8px; font-size:18px; }
+  .groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:12px; }
+  .group { display:grid; gap:3px; align-content:start; padding:14px; border:1px solid var(--line); border-radius:10px; font-size:14px; }
+  .group strong { font-size:16px; }
+  .group .actions { margin-top:7px; gap:6px; }
+  .small { min-height:36px; padding:3px 10px; font-size:14px; }
+  .list-scroll { max-height:380px; overflow:auto; }
+  dialog { background:var(--white); max-width:420px; border:1px solid var(--line); border-radius:14px; padding:24px; color:var(--ink); }
+  dialog::backdrop { background:#12294380; }
+  @media(max-width:700px) {
+    .play { width:98px; }
+    .play .btn + .btn { margin-left:4px; }
+    .mark { width:37px; min-height:36px; }
+    .filters { justify-content:flex-start; }
+    .nav { gap:0; }
+    .nav button { flex:1 0 auto; padding:9px 5px; font-size:14px; }
+    .letter { min-width:30px; font-size:20px; padding:2px 5px; }
+  }
+
+  .field { font-size:16px; }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .theme { width:auto; flex:none; background:#ffffff1c; border:1px solid #ffffff5c; color:#fff; border-radius:8px; padding:6px 8px; font-size:16px; }
+  .theme option { color:var(--ink); background:var(--white); }
+  .nav .short { display:none; }
+  .quick { display:flex; flex-wrap:wrap; align-items:end; gap:12px 22px; margin-top:20px; }
+  .quick .check { min-height:44px; }
+  .more { margin-top:14px; border-top:1px solid var(--line); }
+  .more summary { min-height:44px; padding:10px 0; cursor:pointer; color:var(--blue); font-weight:650; }
+  .more .settings { margin-top:6px; padding-top:0; border-top:0; }
+  .steps { list-style:none; margin:20px 0; padding:0; border:1px solid var(--line); border-radius:14px; }
+  .steps li { display:flex; align-items:center; gap:14px; padding:15px 18px; }
+  .steps li + li { border-top:1px solid var(--line); }
+  .steps .what { flex:1; min-width:0; }
+  .steps strong { display:block; }
+  .steps .dot { flex:0 0 32px; height:32px; display:grid; place-items:center; border-radius:50%; background:var(--light); font-weight:700; }
+  .steps .done .dot { background:#16623c; color:#fff; }
+  .steps .btn { min-width:76px; min-height:44px; }
+  @media(max-width:700px) {
+    .hero .wrap { padding:calc(12px + env(safe-area-inset-top)) 0 12px; }
+    .subject { display:none; }
+    h1 { font-size:20px; letter-spacing:0; }
+    main { padding:12px 0 calc(84px + env(safe-area-inset-bottom)); }
+    footer { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+    main:has(+ footer) { padding-bottom:16px; }
+    .nav { position:fixed; z-index:5; inset:auto 0 0; margin:0; gap:0; padding:0 4px env(safe-area-inset-bottom); background:var(--white); border-top:1px solid var(--line); }
+    .nav button { flex:1 1 0; min-width:0; min-height:56px; padding:4px 0; border-radius:0; color:var(--muted); font-size:15px; border-top:3px solid transparent; }
+    .nav button:hover { background:none; }
+    .nav button[aria-pressed=true] { background:none; color:var(--blue); border-top-color:var(--blue); }
+    .nav .long { display:none; } .nav .short { display:inline; }
+    .btn, .small, .field, .theme { min-height:44px; }
+    .play { width:112px; } .btn.sound, .mark { width:44px; min-height:44px; }
+    .lesson { padding:22px 12px; margin:14px 0; min-height:210px; }
+    #spelling > .actions, #study > .actions { flex-wrap:nowrap; } #spelling > .actions .btn, #study > .actions .btn { flex:1; padding-inline:6px; min-height:52px; }
+    #spelling > .actions .primary { flex:1.6; }
+    .answer { flex-basis:100%; min-height:48px; }
+    .pick { min-height:52px; }
+    .steps li { padding:13px 12px; gap:10px; }
+    .settings { grid-template-columns:1fr; } .settings .field { width:100%; max-width:none; }
+    .check { min-height:44px; } .key { display:none; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="subject">PVQC 教育類專業級 DEMO</p>
+      <div class="head"><h1>教育英文離線練習</h1><select id="theme" class="theme" aria-label="外觀"><option value="">自動</option><option value="light">淺色</option><option value="dark">深色</option></select></div>
+      <nav class="nav" aria-label="練習模式">
+        <button type="button" aria-controls="today" aria-pressed="true"><span class="long">今日練習</span><span class="short">今日</span></button>
+        <button type="button" aria-controls="spelling" aria-pressed="false"><span class="long">自動拼讀</span><span class="short">拼讀</span></button>
+        <button type="button" aria-controls="study" aria-pressed="false"><span class="long">單字卡</span><span class="short">字卡</span></button>
+        <button type="button" aria-controls="exam" aria-pressed="false"><span class="long">模擬測驗</span><span class="short">測驗</span></button>
+        <button type="button" aria-controls="dictionary" aria-pressed="false"><span class="long">單字查詢</span><span class="short">查詢</span></button>
+        <button type="button" aria-controls="records" aria-pressed="false"><span class="long">學習紀錄</span><span class="short">紀錄</span></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="sr" id="audio-alert" role="status"></p>
+    <section class="panel pad section" id="today" aria-labelledby="today-title">
+      <div class="bar" style="padding:0"><div><h2 id="today-title">今日練習</h2><p id="today-count"></p></div>
+        <label class="stacked">組別 <select id="today-group" class="field"></select></label></div>
+      <ol id="today-steps" class="steps"></ol>
+      <button type="button" class="btn primary" id="today-next" hidden>練下一組</button>
+      <p class="sub">每天 4 組，6 天走完 550 字，最後一天做完整模擬測驗。</p>
+      <p class="sub" id="offline-state" role="status"></p>
+    </section>
+    <section class="panel" id="dictionary" aria-labelledby="dict-title" hidden>
+      <div class="bar">
+        <div><h2 id="dict-title" tabindex="-1">英中單字表</h2><p id="match-count" role="status">載入詞彙中</p></div>
+        <div class="filters"><input id="search" class="field" type="search" aria-label="搜尋英文或中文" placeholder="搜尋英文或中文" autocomplete="off"><select id="dict-pos" class="field" aria-label="詞性"><option value="">全部詞性</option><option value="n.">名詞</option><option value="v.">動詞</option><option value="adj.">形容詞</option><option value="phr.">片語</option></select><select id="dict-state" class="field" aria-label="學習狀態"><option value="">全部狀態</option><option value="known">已背好</option><option value="unknown">未背好</option><option value="weak">錯題</option></select></div>
+      </div>
+      <table aria-label="英中詞彙">
+        <thead><tr><th class="num" scope="col">序號</th><th class="en" scope="col">英文</th><th class="pos" scope="col">詞性</th><th scope="col">中文釋義</th><th class="play" scope="col">發音／背好</th></tr></thead>
+        <tbody id="word-rows"></tbody>
+      </table>
+      <div class="footbar">
+        <span id="page-info"></span>
+        <div class="actions"><button type="button" class="btn" id="prev-page">上一頁</button><button type="button" class="btn" id="next-page">下一頁</button></div>
+      </div>
+    </section>
+    <section class="panel pad section" id="spelling" aria-labelledby="spelling-title" hidden>
+      <h2 id="spelling-title">自動拼讀</h2>
+      <p id="spell-progress" class="sub"></p>
+      <div class="lesson spell-card">
+        <p id="spell-zh"></p>
+        <h3 id="spell-en" lang="en"></h3>
+        <div id="spell-letters" class="letters" aria-hidden="true"></div>
+        <p id="spell-note" class="sub"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="spell-prev">上一個</button>
+        <button type="button" class="btn primary" id="spell-play">播放</button>
+        <button type="button" class="btn" id="spell-next">下一個</button>
+      </div>
+      <div class="quick"><label class="stacked">練習範圍 <select id="spell-scope" class="field"></select></label><label class="check"><input type="checkbox" id="spell-read-letters">拼讀字母</label></div>
+      <details class="more"><summary id="spell-summary">播放設定</summary>
+      <div class="settings">
+        <label class="stacked">每個字讀幾遍 <select id="spell-times" class="field"><option value="1">1 遍</option><option value="2">2 遍</option><option value="3">3 遍</option><option value="4">4 遍</option><option value="5">5 遍</option><option value="6">6 遍</option><option value="7">7 遍</option><option value="8">8 遍</option><option value="9">9 遍</option><option value="10">10 遍</option></select></label>
+        <label class="stacked"><span>第 1 遍速度 <output id="spell-rate-out"></output></span><input id="spell-rate" type="range" min="0.5" max="2" step="0.1"></label>
+        <label class="stacked"><span>第 2 遍起速度 <output id="spell-slow-out"></output></span><input id="spell-slow" type="range" min="0.4" max="2" step="0.1"></label>
+        <label class="stacked"><span>字母間停頓 <output id="spell-gap-out"></output></span><input id="spell-gap" type="range" min="0" max="1" step="0.1"></label>
+        <label class="stacked">順序 <select id="spell-order" class="field"><option value="alpha">依序號</option><option value="random">隨機</option></select></label>
+        <div><label class="check"><input type="checkbox" id="spell-read-zh">先唸中文</label><label class="check"><input type="checkbox" id="spell-auto">自動播下一個字</label></div>
+      </div>
+      </details>
+      <p class="sub key">鍵盤：空白鍵播放或停止，左右鍵換字。</p>
+    </section>
+    <section class="panel pad section" id="study" aria-labelledby="study-title" hidden>
+      <div class="bar" style="padding:0">
+        <div><h2 id="study-title">單字卡</h2><p id="card-progress" class="sub"></p></div>
+        <div class="options"><label class="stacked">範圍 <select id="card-scope" class="field"></select></label><label class="stacked">學習方式 <select id="study-mode" class="field"><option value="read">英中對照</option><option value="spell">看中文拼寫</option></select></label></div>
+      </div>
+      <div id="card" class="lesson"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="previous-word">上一個</button>
+        <button type="button" class="btn primary" id="next-word">下一個</button>
+        <button type="button" class="btn" id="random-word">隨機跳轉</button>
+      </div>
+    </section>
+    <section class="panel pad section" id="exam" aria-labelledby="exam-title" hidden>
+      <h2 id="exam-title">模擬測驗</h2>
+      <form id="exam-setup" class="setup">
+        <div class="options">
+          <label class="stacked">題型 <select id="test-mode" class="field"><option value="mixed">六種題型混合</option><option value="spell">測驗一　看中文，拼寫英文</option><option value="en-zh">測驗二　看英文，選中文</option><option value="hear-zh">測驗三　聽英文，選中文</option><option value="hear-en">測驗四　聽英文，選英文</option><option value="zh-hear">測驗五　看中文，選英文發音</option><option value="en-hear">測驗六　看英文，選英文發音</option></select></label>
+          <label class="stacked">範圍 <select id="test-scope" class="field"></select></label>
+          <label class="stacked">題數 <select id="test-count" class="field"><option value="10">10 題</option><option value="20">20 題</option><option value="50">50 題</option><option value="100">100 題</option><option value="all">範圍內全部</option></select></label>
+        </div>
+        <p style="margin:14px 0 0"><label class="check"><input type="checkbox" id="test-timed">限時作答（選擇題每題 6 秒，拼寫每題 12 秒）</label></p>
+        <p class="sub" id="test-info" role="status"></p>
+        <div class="actions" style="margin-top:14px"><button class="btn primary" id="test-start">開始作答</button><button type="button" class="btn" id="official">套用正式規格（100 題限時）</button></div>
+        <p class="sub key">選擇題按 1～4 直接作答，按 S 重播發音。</p>
+      </form>
+      <div id="exam-content" hidden></div>
+    </section>
+    <section class="panel pad records" id="records" aria-labelledby="records-title" hidden>
+      <div class="bar" style="padding:0"><h2 id="records-title">學習紀錄</h2><button type="button" class="btn" id="clear-records">清除紀錄</button></div>
+      <p id="save-warning" class="wrong" hidden>這個瀏覽器無法儲存紀錄，關閉頁面後會消失。</p>
+      <div id="totals" class="totals"></div>
+      <h3>離 B1 目標還差多少</h3>
+      <table><thead><tr><th scope="col">題型</th><th scope="col">最佳分數</th><th scope="col">目標</th><th scope="col">差距</th></tr></thead><tbody id="target-rows"></tbody></table>
+      <p id="target-sum"></p>
+      <p class="sub">只計算「全部單字、100 題、限時」的成績。目標依 2017 年對照表換算，報考前請向考場確認。</p>
+      <h3>分組進度</h3>
+      <div id="groups" class="groups"></div>
+      <h3>錯題</h3>
+      <p class="sub">答錯會自動加入，之後連續答對 2 次就移出。</p>
+      <div id="weak-actions" class="actions" style="margin-top:10px"><button type="button" class="btn primary" id="weak-spell">拼讀錯題</button><button type="button" class="btn" id="weak-test">拼寫錯題</button></div>
+      <ul id="weak-list" class="review list-scroll"></ul>
+    </section>
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <h2 id="clear-title">清除所有練習紀錄？</h2>
+      <p>作答次數、錯題、分組進度和測驗成績都會刪除，無法復原。「已背好」標記會保留。</p>
+      <div class="actions"><button type="button" class="btn" id="clear-no">取消</button><button type="button" class="btn wrong" id="clear-yes">清除紀錄</button></div>
+    </dialog>
+    <noscript>請在瀏覽器啟用 JavaScript 以使用詞彙表與練習功能。</noscript>
+  </main>
+  <footer class="wrap">詞彙與單字發音取自 GLAD 官方 Demo，字母與中文發音為 Mac 語音合成。<a href="https://system.jyic.net/PVQC/">官方下載頁</a></footer>
+  <script id="words-data" type="application/json">__WORD_DATA__</script>
+  <script id="audio-data" type="application/json">__AUDIO_DATA__</script>
+  <script id="spell-data" type="application/json">__SPELL_DATA__</script>
+  <script>
+  'use strict';
+  const byId = (id) => document.getElementById(id);
+  const words = JSON.parse(byId('words-data').textContent);
+  const clips = JSON.parse(byId('audio-data').textContent);
+  const spellAudio = JSON.parse(byId('spell-data').textContent);
+  const byEnglish = new Map(words.map(word => [word.en, word]));
+  const speakerIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
+
+  /* ---------- 基本工具 ---------- */
+  function make(tag, label, className) {
+    const element = document.createElement(tag);
+    if (label !== undefined) element.textContent = label;
+    if (className) element.className = className;
+    return element;
+  }
+  function button(label, action, tone = '') {
+    const control = make('button', label, ['btn', tone].filter(Boolean).join(' '));
+    control.type = 'button';
+    control.addEventListener('click', action);
+    return control;
+  }
+  function normalize(text) {
+    return text.normalize('NFKC').toLocaleLowerCase('en').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  function correctSpelling(word, answer) {
+    const clean = (text) => normalize(text).replace(/[.!?。！？]+$/, '');
+    return [word.en, ...word.alternate.split(',').filter(Boolean)].some(text => clean(text) === clean(answer));
+  }
+  function shuffle(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const other = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[other]] = [copy[other], copy[i]];
+    }
+    return copy;
+  }
+
+  /* ---------- 學習紀錄 ---------- */
+  const storeKey = 'pvqc-edu-v2';
+  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, scope: 'all', order: 'alpha' } });
+  let canSave = true;
+  function loadStore() {
+    const base = defaults();
+    try {
+      const saved = JSON.parse(localStorage.getItem(storeKey)) || {};
+      return { ...base, ...saved, player: { ...base.player, ...saved.player } };
+    } catch { return base; }
+  }
+  const store = loadStore();
+  const known = new Set(store.known);
+  function save() {
+    store.known = [...known];
+    try { localStorage.setItem(storeKey, JSON.stringify(store)); canSave = true; } catch { canSave = false; }
+  }
+  // 答錯就進錯題，之後連續答對 2 次才移出
+  function record(word, correct) {
+    const item = store.words[word.en] || { right: 0, wrong: 0, streak: 0, weak: false };
+    if (correct) { item.right += 1; item.streak += 1; if (item.streak >= 2) item.weak = false; }
+    else { item.wrong += 1; item.streak = 0; item.weak = true; }
+    store.words[word.en] = item;
+    save();
+  }
+  const isWeak = word => Boolean(store.words[word.en]?.weak);
+  const groupSize = 25;
+  const groupCount = Math.ceil(words.length / groupSize);
+  const choiceGoal = .8;
+  const spellGoal = .6;
+  const groupDone = id => store.groups[`${id}:choice`] >= choiceGoal && store.groups[`${id}:spell`] >= spellGoal;
+  const dayKey = () => new Date().toLocaleDateString('sv');
+  let todayGroup = '';
+  const groupWords = n => words.slice((n - 1) * groupSize, n * groupSize);
+
+  function scopeWords(scope) {
+    if (scope === 'weak') return words.filter(isWeak);
+    if (scope === 'new') return words.filter(word => !store.words[word.en]);
+    if (scope === 'unknown') return words.filter(word => !known.has(word.en));
+    if (scope[0] === 'g') return groupWords(Number(scope.slice(1)));
+    return words;
+  }
+  function fillScopes() {
+    for (const id of ['spell-scope', 'card-scope', 'test-scope']) {
+      const select = byId(id);
+      const current = select.value || (id === 'spell-scope' ? store.player.scope : 'all');
+      const items = [['all', '全部單字'], ['weak', '錯題'], ['new', '還沒測過'], ['unknown', '未標記已背好']];
+      for (let n = 1; n <= groupCount; n += 1) items.push([`g${n}`, `第 ${n} 組`]);
+      select.replaceChildren(...items.map(([value, label]) => {
+        const option = make('option', `${label}（${scopeWords(value).length}）`);
+        option.value = value;
+        return option;
+      }));
+      select.value = current;
+    }
+  }
+
+  /* ---------- 播放 ---------- */
+  const player = new Audio();
+  let playToken = 0;
+  let settle = null;
+  function stopAudio() {
+    playToken += 1;
+    player.pause();
+    if (settle) settle(false);
+    settle = null;
+  }
+  const bytesOf = data => Uint8Array.from(atob(data), char => char.charCodeAt(0));
+  function playClip(data, rate = 1, source) {
+    return new Promise(resolve => {
+      const own = source ? '' : URL.createObjectURL(new Blob([bytesOf(data)], { type: 'audio/mpeg' }));
+      const done = value => { if (own) URL.revokeObjectURL(own); if (settle === done) settle = null; resolve(value); };
+      settle = done;
+      player.onended = () => done(true);
+      player.onerror = () => { byId('audio-alert').textContent = '播放失敗，請再按一次。'; done(false); };
+      player.src = source || own;
+      player.defaultPlaybackRate = rate;
+      player.playbackRate = rate;
+      player.play().catch(error => {
+        if (error.name === 'AbortError') return;
+        byId('audio-alert').textContent = '播放失敗，請再按一次。';
+        done(false);
+      });
+    });
+  }
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function play(word) {
+    stopSpelling();
+    byId('audio-alert').textContent = '';
+    return playClip(clips[word.number - 1]);
+  }
+  function soundButton(word, label, compact = false) {
+    const control = button(undefined, () => play(word), compact ? 'sound' : '');
+    control.innerHTML = speakerIcon;
+    if (!compact) control.append(label);
+    control.setAttribute('aria-label', label);
+    control.title = label;
+    return control;
+  }
+
+  /* ---------- 分頁 ---------- */
+  const tabs = [...document.querySelectorAll('.nav button')];
+  function openTab(id) {
+    stopSpelling();
+    for (const item of tabs) {
+      const active = item.getAttribute('aria-controls') === id;
+      item.setAttribute('aria-pressed', String(active));
+      byId(item.getAttribute('aria-controls')).hidden = !active;
+    }
+    if (!quiz) fillScopes();
+    if (id === 'today') drawToday();
+    if (id === 'dictionary') drawDictionary();
+    if (id === 'spelling') { if (!spellList.length || spellStale()) buildSpellList(); }
+    if (id === 'study') buildCards(true);
+    if (id === 'records') drawRecords();
+    window.scrollTo(0, 0);
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => openTab(tab.getAttribute('aria-controls')));
+
+  /* ---------- 單字查詢 ---------- */
+  const pageSize = 18;
+  let page = 0;
+  function drawDictionary() {
+    const query = normalize(byId('search').value);
+    const pos = byId('dict-pos').value;
+    const state = byId('dict-state').value;
+    const found = words.filter(word => [word.en, word.zh, word.alternate].some(value => normalize(value).includes(query))
+      && (!pos || word.pos.split('或').includes(pos))
+      && (!state || (state === 'weak' ? isWeak(word) : known.has(word.en) === (state === 'known'))));
+    page = Math.min(page, Math.max(0, Math.ceil(found.length / pageSize) - 1));
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, found.length);
+    const body = byId('word-rows');
+    body.replaceChildren(...found.slice(start, end).map(word => {
+      const row = make('tr');
+      const english = make('td', undefined, 'term');
+      const link = make('button', word.en, 'word-link');
+      link.type = 'button';
+      link.lang = 'en';
+      link.title = `拼讀 ${word.en}`;
+      link.addEventListener('click', () => spellFrom(word));
+      english.append(link);
+      const cell = make('td', undefined, 'play');
+      const mark = button('✓', () => {
+        if (known.has(word.en)) known.delete(word.en); else known.add(word.en);
+        save();
+        mark.setAttribute('aria-pressed', String(known.has(word.en)));
+      }, 'mark');
+      mark.setAttribute('aria-label', `${word.en} 已背好`);
+      mark.title = '標記已背好';
+      mark.setAttribute('aria-pressed', String(known.has(word.en)));
+      cell.append(soundButton(word, `播放 ${word.en}`, true), mark);
+      row.append(make('td', word.number, 'num'), english, make('td', word.pos, 'pos'), make('td', word.zh), cell);
+      return row;
+    }));
+    if (!found.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = 5;
+      cell.textContent = '找不到符合的單字。';
+    }
+    byId('match-count').textContent = found.length === words.length ? `共 ${words.length} 筆，點英文可直接拼讀` : `找到 ${found.length} 筆`;
+    byId('page-info').textContent = found.length ? `${start + 1}–${end}／${found.length} 筆` : '0 筆';
+    byId('prev-page').disabled = page === 0;
+    byId('next-page').disabled = end >= found.length;
+  }
+  for (const id of ['search', 'dict-pos', 'dict-state']) byId(id).addEventListener('input', () => { page = 0; drawDictionary(); });
+  function changePage(increment) {
+    page += increment;
+    drawDictionary();
+    byId('dict-title').focus({ preventScroll: true });
+    byId('dictionary').scrollIntoView({ block: 'start' });
+  }
+  byId('prev-page').addEventListener('click', () => changePage(-1));
+  byId('next-page').addEventListener('click', () => changePage(1));
+
+  /* ---------- 自動拼讀 ---------- */
+  let spellList = [];
+  let spellIndex = 0;
+  let spelling = false;
+  let spellRound = 1;
+  const spellRate = () => spellRound > 1 ? store.player.slow : store.player.rate;
+  let builtFor = '';
+  const spellSetting = () => `${byId('spell-scope').value}|${byId('spell-order').value}`;
+  const spellStale = () => builtFor !== spellSetting();
+
+  function buildSpellList(first) {
+    store.player.scope = byId('spell-scope').value;
+    store.player.order = byId('spell-order').value;
+    save();
+    const pool = scopeWords(store.player.scope);
+    spellList = store.player.order === 'random' ? shuffle(pool) : [...pool];
+    spellIndex = first ? Math.max(0, spellList.indexOf(first)) : 0;
+    builtFor = spellSetting();
+    drawSpelling();
+  }
+  function drawSpelling(note = '') {
+    const word = spellList[spellIndex];
+    const has = Boolean(word);
+    byId('spell-progress').textContent = has ? `第 ${spellIndex + 1} 筆／共 ${spellList.length} 筆` : '';
+    byId('spell-zh').textContent = has ? word.zh : '這個範圍目前沒有單字。';
+    byId('spell-en').textContent = has ? word.en : '';
+    byId('spell-letters').replaceChildren(...(has ? [...word.en].map(char => make('span', char === ' ' ? '' : char, char === ' ' ? 'gap' : 'letter')) : []));
+    byId('spell-note').textContent = note;
+    byId('spell-prev').disabled = !has || spellIndex === 0;
+    byId('spell-next').disabled = !has || spellIndex >= spellList.length - 1;
+    byId('spell-play').disabled = !has;
+    byId('spell-play').textContent = spelling ? '停止' : '播放';
+  }
+  function highlight(target) {
+    byId('spelling').querySelectorAll('.now').forEach(item => item.classList.remove('now'));
+    target?.classList.add('now');
+  }
+  function stopSpelling() {
+    stopAudio();
+    if (!spelling) return;
+    spelling = false;
+    keepAwake(false);
+    highlight();
+    byId('spell-play').textContent = '播放';
+    byId('spell-note').textContent = '';
+  }
+  // 整串字母是一口氣唸完的一段錄音；需要額外停頓時，才在字母之間補上靜音
+  async function spacedClip(clip, extra) {
+    const bytes = bytesOf(clip.a);
+    const audio = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(bytes.buffer);
+    const input = audio.getChannelData(0);
+    const pad = Math.round(extra * audio.sampleRate);
+    const cuts = clip.t.map(time => Math.round(time * audio.sampleRate));
+    const samples = new Int16Array(input.length + pad * cuts.length);
+    let shift = 0;
+    for (let i = 0, cut = 0; i < input.length; i += 1) {
+      if (i === cuts[cut]) { cut += 1; shift += pad; }
+      samples[i + shift] = Math.max(-1, Math.min(1, input[i])) * 32767;
+    }
+    const header = new DataView(new ArrayBuffer(44));
+    const text = (at, value) => [...value].forEach((char, i) => header.setUint8(at + i, char.charCodeAt(0)));
+    text(0, 'RIFF'); header.setUint32(4, 36 + samples.byteLength, true); text(8, 'WAVEfmt ');
+    header.setUint32(16, 16, true); header.setUint16(20, 1, true); header.setUint16(22, 1, true);
+    header.setUint32(24, audio.sampleRate, true); header.setUint32(28, audio.sampleRate * 2, true);
+    header.setUint16(32, 2, true); header.setUint16(34, 16, true);
+    text(36, 'data'); header.setUint32(40, samples.byteLength, true);
+    return URL.createObjectURL(new Blob([header, samples], { type: 'audio/wav' }));
+  }
+  // 播放時不讓手機自動關螢幕
+  let awake = null;
+  async function keepAwake(on) {
+    if (!on) { awake?.release().catch(() => {}); awake = null; return; }
+    try {
+      const lock = await navigator.wakeLock?.request('screen');
+      if (!spelling) lock?.release(); else { awake?.release().catch(() => {}); awake = lock; }
+    } catch { awake = null; }
+  }
+  async function saySpelling(word, settings, live, rate) {
+    const clip = spellAudio.spell[word.number - 1];
+    const extra = settings.extra;
+    const url = extra ? await spacedClip(clip, extra) : undefined;
+    if (!live()) { if (url) URL.revokeObjectURL(url); return false; }
+    const slots = [...byId('spell-letters').children].filter(slot => /[a-z'-]/i.test(slot.textContent));
+    const starts = [0, ...clip.t.map((time, index) => time + extra * (index + 1))];
+    let shown = -1;
+    const follow = setInterval(() => {
+      if (!live()) return;
+      let index = 0;
+      while (index + 1 < starts.length && player.currentTime >= starts[index + 1]) index += 1;
+      if (index !== shown) { shown = index; highlight(slots[index]); }
+    }, 30);
+    highlight(slots[0]);
+    const ok = await playClip(clip.a, rate, url);
+    clearInterval(follow);
+    if (url) URL.revokeObjectURL(url);
+    if (!live()) return false;
+    if (!ok) stopSpelling();
+    return ok;
+  }
+  async function startSpelling() {
+    stopSpelling();
+    if (!spellList.length) return;
+    spelling = true;
+    keepAwake(true);
+    const token = playToken;
+    const live = () => token === playToken;
+    const settings = store.player;
+    const say = async (data, target, rate) => {
+      highlight(target);
+      const ok = await playClip(data, rate);
+      if (!live()) return false;
+      if (!ok) { stopSpelling(); return false; }
+      return true;
+    };
+    byId('audio-alert').textContent = '';
+    while (live()) {
+      const word = spellList[spellIndex];
+      drawSpelling();
+      for (let round = 1; round <= settings.times; round += 1) {
+        spellRound = round;
+        const rate = spellRate();
+        byId('spell-note').textContent = `第 ${round} 遍／共 ${settings.times} 遍，${rate.toFixed(1)} 倍速`;
+        if (settings.zh) {
+          if (!await say(spellAudio.zh[word.number - 1], byId('spell-zh'), settings.rate)) return;
+          await pause(250); if (!live()) return;
+        }
+        if (!await say(clips[word.number - 1], byId('spell-en'), rate)) return;
+        await pause(300); if (!live()) return;
+        if (settings.letters && !await saySpelling(word, settings, live, spellRate())) return;
+        highlight();
+        await pause(600); if (!live()) return;
+      }
+      if (!settings.auto || spellIndex >= spellList.length - 1) {
+        const finished = settings.auto;
+        spelling = false;
+        keepAwake(false);
+        if (finished && settings.scope[0] === 'g') { store.heard[settings.scope] = true; save(); }
+        drawSpelling(finished ? '這個範圍播完了。' : '');
+        return;
+      }
+      spellIndex += 1;
+    }
+  }
+  function moveSpelling(step) {
+    const next = spellIndex + step;
+    if (next < 0 || next >= spellList.length) return;
+    const resume = spelling;
+    stopSpelling();
+    spellIndex = next;
+    drawSpelling();
+    if (resume) startSpelling();
+  }
+  function spellFrom(word) {
+    byId('spell-scope').value = 'all';
+    byId('spell-order').value = 'alpha';
+    openTab('spelling');
+    buildSpellList(word);
+    startSpelling();
+  }
+  function showPlayerSettings() {
+    byId('spell-rate-out').textContent = `${store.player.rate.toFixed(1)} 倍`;
+    const { times, rate, slow } = store.player;
+    byId('spell-slow').disabled = times < 2;
+    byId('spell-slow-out').textContent = times < 2 ? '只播 1 遍' : `${slow.toFixed(1)} 倍`;
+    byId('spell-summary').textContent = times < 2 ? `播放設定：1 遍，${rate.toFixed(1)} 倍速` : `播放設定：${times} 遍，先 ${rate.toFixed(1)} 倍速，再 ${slow.toFixed(1)} 倍速`;
+    byId('spell-gap').disabled = !store.player.letters;
+    byId('spell-gap-out').textContent = !store.player.letters ? '已關閉拼讀' : store.player.extra ? `加 ${store.player.extra.toFixed(1)} 秒` : '自然連讀';
+  }
+  byId('spell-play').addEventListener('click', () => { if (spelling) stopSpelling(); else startSpelling(); });
+  byId('spell-prev').addEventListener('click', () => moveSpelling(-1));
+  byId('spell-next').addEventListener('click', () => moveSpelling(1));
+  for (const id of ['spell-scope', 'spell-order']) byId(id).addEventListener('change', () => { stopSpelling(); buildSpellList(); });
+  byId('spell-times').addEventListener('change', event => { store.player.times = Number(event.target.value); showPlayerSettings(); save(); });
+  byId('spell-rate').addEventListener('input', event => { store.player.rate = Number(event.target.value); if (spelling) player.playbackRate = spellRate(); showPlayerSettings(); save(); });
+  byId('spell-slow').addEventListener('input', event => { store.player.slow = Number(event.target.value); if (spelling) player.playbackRate = spellRate(); showPlayerSettings(); save(); });
+  byId('spell-gap').addEventListener('input', event => { store.player.extra = Number(event.target.value); showPlayerSettings(); save(); });
+  byId('spell-read-zh').addEventListener('change', event => { store.player.zh = event.target.checked; save(); });
+  byId('spell-read-letters').addEventListener('change', event => { store.player.letters = event.target.checked; showPlayerSettings(); save(); });
+  byId('spell-auto').addEventListener('change', event => { store.player.auto = event.target.checked; save(); });
+
+  /* ---------- 單字卡 ---------- */
+  function spellingField() {
+    const field = make('input', undefined, 'field answer');
+    field.setAttribute('aria-label', '英文答案');
+    field.placeholder = '輸入英文';
+    field.lang = 'en';
+    field.autocomplete = 'off';
+    field.autocapitalize = 'off';
+    field.spellcheck = false;
+    field.required = true;
+    return field;
+  }
+  const submit = label => make('button', label, 'btn primary');
+  let cards = words;
+  let cardIndex = 0;
+  function buildCards(keep = false) {
+    const current = cards[cardIndex];
+    cards = scopeWords(byId('card-scope').value);
+    cardIndex = keep ? Math.max(0, cards.indexOf(current)) : 0;
+    drawCard();
+  }
+  function lockCards(locked) {
+    byId('previous-word').disabled = locked || cardIndex === 0 || !cards.length;
+    byId('next-word').disabled = locked || cardIndex >= cards.length - 1;
+    byId('random-word').disabled = locked || cards.length < 2;
+  }
+  function drawCard() {
+    stopSpelling();
+    const word = cards[cardIndex];
+    const card = byId('card');
+    lockCards(false);
+    if (!word) {
+      byId('card-progress').textContent = '';
+      card.replaceChildren(make('p', '這個範圍目前沒有單字。'));
+      return;
+    }
+    const spellMode = byId('study-mode').value === 'spell';
+    byId('card-progress').textContent = `第 ${cardIndex + 1} 筆／共 ${cards.length} 筆`;
+    const title = make('h3', spellMode ? word.zh : word.en);
+    if (!spellMode) title.lang = 'en';
+    card.replaceChildren(title);
+    if (!spellMode) {
+      card.append(make('p', word.zh), make('p', word.pos, 'sub'), soundButton(word, '播放發音'));
+      return;
+    }
+    const form = make('form', undefined, 'actions');
+    const input = spellingField();
+    const response = make('p', undefined, 'feedback');
+    response.setAttribute('role', 'status');
+    const audio = soundButton(word, '播放發音');
+    audio.hidden = true;
+    let recorded = false;
+    const answered = (message, style, correct) => {
+      response.textContent = message;
+      response.className = `feedback ${style}`;
+      audio.hidden = false;
+      if (!recorded) { recorded = true; record(word, correct); }
+    };
+    form.append(input, submit('核對'));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!input.value.trim()) return;
+      if (correctSpelling(word, input.value)) {
+        answered(recorded ? '這次對了，可以換下一個。' : '答對。', 'good', true);
+        lockCards(false);
+      } else {
+        answered(`正確拼法是 ${word.en}，請再打一次。`, 'wrong', false);
+        lockCards(true);
+        input.value = '';
+        input.focus();
+      }
+      play(word);
+    });
+    card.append(form, button('不會，看答案', () => {
+      answered(`正確拼法是 ${word.en}，請打一次。`, 'wrong', false);
+      lockCards(true);
+      input.value = '';
+      input.focus();
+      play(word);
+    }), response, audio);
+  }
+  byId('study-mode').addEventListener('change', drawCard);
+  byId('card-scope').addEventListener('change', () => buildCards());
+  byId('previous-word').addEventListener('click', () => { cardIndex -= 1; drawCard(); });
+  byId('next-word').addEventListener('click', () => { cardIndex += 1; drawCard(); });
+  byId('random-word').addEventListener('click', () => {
+    cardIndex = (cardIndex + 1 + Math.floor(Math.random() * (cards.length - 1))) % cards.length;
+    drawCard();
+  });
+
+  /* ---------- 模擬測驗 ---------- */
+  const modes = {
+    spell: { test: '測驗一', title: '看中文，拼寫英文', prompt: 'zh', seconds: 12 },
+    'en-zh': { test: '測驗二', title: '看英文，選中文', prompt: 'en', options: 'zh', seconds: 6 },
+    'hear-zh': { test: '測驗三', title: '聽英文，選中文', options: 'zh', seconds: 6 },
+    'hear-en': { test: '測驗四', title: '聽英文，選英文', options: 'en', seconds: 6 },
+    'zh-hear': { test: '測驗五', title: '看中文，選英文發音', prompt: 'zh', options: 'audio', seconds: 6 },
+    'en-hear': { test: '測驗六', title: '看英文，選英文發音', prompt: 'en', options: 'audio', seconds: 6 },
+  };
+  function choiceWords(word, mode) {
+    const key = mode.options === 'zh' ? 'zh' : 'en';
+    const accepted = new Set([normalize(word.en), ...word.alternate.split(',').map(normalize)]);
+    const seen = new Set([normalize(word[key])]);
+    const choices = [word];
+    for (const other of shuffle(words)) {
+      const value = normalize(other[key]);
+      if (seen.has(value) || normalize(other.zh) === normalize(word.zh) || accepted.has(normalize(other.en))) continue;
+      choices.push(other);
+      seen.add(value);
+      if (choices.length === 4) break;
+    }
+    return shuffle(choices);
+  }
+
+  let quiz = null;
+  let clock = 0;
+  let pick = null;
+  let replay = null;
+  const letters = ['A', 'B', 'C', 'D'];
+  const setup = byId('exam-setup');
+  const content = byId('exam-content');
+
+  function resetExam() {
+    clearInterval(clock);
+    stopSpelling();
+    quiz = pick = replay = null;
+    setup.hidden = false;
+    content.hidden = true;
+    content.replaceChildren();
+    fillScopes();
+    showTestInfo();
+    byId('test-mode').focus();
+  }
+  function plannedCount() {
+    const available = scopeWords(byId('test-scope').value).length;
+    const wanted = byId('test-count').value;
+    return wanted === 'all' ? available : Math.min(available, Number(wanted));
+  }
+  function showTestInfo() {
+    const count = plannedCount();
+    const mode = modes[byId('test-mode').value];
+    const timed = byId('test-timed').checked;
+    const seconds = Math.round(count * (mode ? mode.seconds : 7));
+    byId('test-info').textContent = !count ? '這個範圍目前沒有單字。'
+      : timed ? `共 ${count} 題，限時約 ${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒。作答時不顯示對錯。`
+        : `共 ${count} 題，不限時。每題會立刻顯示對錯，拼錯要重打一次。`;
+    byId('test-start').disabled = !count;
+  }
+  for (const id of ['test-mode', 'test-count', 'test-scope', 'test-timed']) byId(id).addEventListener('change', showTestInfo);
+  byId('official').addEventListener('click', () => {
+    if (byId('test-mode').value === 'mixed') byId('test-mode').value = 'en-zh';
+    byId('test-scope').value = 'all';
+    byId('test-count').value = '100';
+    byId('test-timed').checked = true;
+    showTestInfo();
+  });
+
+  function timeText(ms) {
+    const seconds = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+  function advance() {
+    if (quiz.answers.length === quiz.questions.length) drawResult(); else drawQuestion();
+  }
+  async function playOptions(question, controls) {
+    stopSpelling();
+    const token = playToken;
+    for (let i = 0; i < question.options.length; i += 1) {
+      controls.forEach((control, index) => control.classList.toggle('speaking', index === i));
+      if (!await playClip(clips[question.options[i].number - 1]) || token !== playToken) break;
+      await pause(150);
+      if (token !== playToken) break;
+    }
+    controls.forEach(control => control.classList.remove('speaking'));
+  }
+
+  function drawQuestion() {
+    stopSpelling();
+    pick = replay = null;
+    const question = quiz.questions[quiz.answers.length];
+    const { word, mode, options } = question;
+    const number = quiz.answers.length + 1;
+    const head = make('div', undefined, 'question-head');
+    head.append(make('span', `${mode.test}　${mode.title}`), make('span', `第 ${number}／${quiz.questions.length} 題`));
+    if (quiz.deadline) {
+      const time = make('span', timeText(quiz.deadline - Date.now()), 'clock');
+      time.id = 'clock';
+      head.append(time);
+    }
+    const progress = make('progress', undefined, 'progress');
+    progress.max = quiz.questions.length;
+    progress.value = quiz.answers.length;
+    progress.setAttribute('aria-label', '已完成題數');
+    const box = make('div', undefined, 'question');
+    const heading = make('h3', mode.prompt ? word[mode.prompt] : '請聽發音', 'prompt');
+    heading.tabIndex = -1;
+    if (mode.prompt === 'en') heading.lang = 'en';
+    box.append(heading);
+    const form = make('form');
+    const actions = make('div', undefined, 'actions');
+    const response = make('p', undefined, 'feedback');
+    response.setAttribute('role', 'status');
+    const skip = button(quiz.deadline ? '略過' : '不會，看答案', () => answer(false, '未作答'));
+    const quit = button('離開測驗', resetExam);
+    let input = null;
+    let controls = [];
+    let state = 'open';
+
+    function goNext() { state = 'gone'; advance(); }
+    function answer(correct, text) {
+      if (state !== 'open') return;
+      stopSpelling();
+      state = 'answered';
+      pick = null;
+      quiz.answers.push({ correct, response: text });
+      record(word, correct);
+      if (quiz.deadline) { goNext(); return; }
+      response.textContent = correct ? `答對。${word.en}　${word.zh}` : `正確答案是 ${word.en}　${word.zh}`;
+      response.className = `feedback ${correct ? 'good' : 'wrong'}`;
+      controls.forEach((control, index) => {
+        control.disabled = true;
+        if (options[index] === word) control.classList.add('right');
+        else if (control.dataset.chosen) control.classList.add('miss');
+      });
+      const next = button(number === quiz.questions.length ? '看結果' : '下一題', goNext, 'primary');
+      if (input && !correct) {
+        state = 'retype';
+        input.value = '';
+        input.placeholder = '照正確拼法再打一次';
+        actions.replaceChildren(input, submit('核對'), button('跳過重打', goNext), quit);
+        input.focus();
+      } else {
+        actions.replaceChildren(next, quit);
+        next.focus();
+      }
+      replay = () => play(word);
+      play(word);
+    }
+
+    if (!mode.options) {
+      input = spellingField();
+      actions.append(input, submit('送出答案'), skip, quit);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        if (state === 'open') answer(correctSpelling(word, text), text);
+        else if (state === 'retype') {
+          if (correctSpelling(word, text)) goNext();
+          else { response.textContent = `還沒對，正確拼法是 ${word.en}`; input.select(); }
+        }
+      });
+    } else {
+      form.addEventListener('submit', event => event.preventDefault());
+      const picks = make('div', undefined, 'picks');
+      controls = options.map((choice, index) => {
+        const choose = button(undefined, () => {
+          choose.dataset.chosen = '1';
+          answer(choice === word, choice[mode.options === 'zh' ? 'zh' : 'en']);
+        }, 'pick');
+        const label = make('span', mode.options === 'audio' ? `發音 ${letters[index]}` : choice[mode.options]);
+        if (mode.options === 'en') label.lang = 'en';
+        choose.append(make('span', index + 1, 'slot'), label);
+        if (mode.options === 'audio') {
+          const row = make('div', undefined, 'actions');
+          row.append(soundButton(choice, `重播發音 ${letters[index]}`, true), choose);
+          picks.append(row);
+        } else picks.append(choose);
+        return choose;
+      });
+      pick = index => controls[index]?.click();
+      actions.append(skip, quit);
+      form.append(picks);
+      if (mode.options === 'audio') replay = () => playOptions(question, controls);
+      else if (!mode.prompt) replay = () => play(word);
+      if (replay) {
+        const again = button('重播（S）', () => replay());
+        box.append(again);
+      }
+    }
+    form.append(response, actions);
+    content.replaceChildren(head, progress, box, form);
+    if (input) input.focus(); else heading.focus();
+    if (replay) replay();
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.target.matches?.('input, select, textarea') || byId('clear-dialog').open) return;
+    if (!byId('exam').hidden && quiz) {
+      if (pick && /^[1-4]$/.test(event.key)) { event.preventDefault(); pick(Number(event.key) - 1); }
+      else if (replay && event.code === 'KeyS') { event.preventDefault(); replay(); }
+    } else if (!byId('spelling').hidden) {
+      if (event.code === 'Space' && !event.target.matches?.('button')) { event.preventDefault(); byId('spell-play').click(); }
+      else if (event.key === 'ArrowRight') moveSpelling(1);
+      else if (event.key === 'ArrowLeft') moveSpelling(-1);
+    }
+  });
+
+  function drawResult() {
+    clearInterval(clock);
+    stopSpelling();
+    pick = replay = null;
+    const total = quiz.questions.length;
+    const unanswered = total - quiz.answers.length;
+    const mistakes = quiz.answers.map((item, index) => ({ ...item, question: quiz.questions[index] })).filter(item => !item.correct);
+    const correct = quiz.answers.length - mistakes.length;
+    const summary = make('div', undefined, 'question');
+    const result = make('h3', unanswered ? '時間到' : '測驗結果');
+    result.tabIndex = -1;
+    summary.append(result, make('p', `答對 ${correct}／${total} 題`, 'score'));
+    if (unanswered) summary.append(make('p', `有 ${unanswered} 題來不及作答，計為未得分。`));
+    if (quiz.official) {
+      const saved = store.tests[quiz.type] || { best: 0 };
+      store.tests[quiz.type] = { best: Math.max(saved.best, correct), last: correct };
+      save();
+      summary.append(make('p', '已記入「學習紀錄」的 B1 目標表。', 'sub'));
+    }
+    if (quiz.group && !unanswered) {
+      const key = `${quiz.group}:${quiz.type === 'spell' ? 'spell' : 'choice'}`;
+      store.groups[key] = Math.max(store.groups[key] || 0, correct / total);
+      if (groupDone(quiz.group) && !store.done[quiz.group]) store.done[quiz.group] = dayKey();
+      save();
+      const goal = quiz.type === 'spell' ? spellGoal : choiceGoal;
+      summary.append(make('p', correct / total >= goal ? '這一步達標。' : `這一步要 ${goal * 100}% 才算完成，看過錯題再做一回。`, correct / total >= goal ? 'good' : 'wrong'));
+    }
+    if (mistakes.length) {
+      const review = make('ol', undefined, 'review');
+      for (const mistake of mistakes) {
+        const word = mistake.question.word;
+        const row = make('li');
+        row.append(make('strong', word.en), make('div', word.zh), make('div', `你的答案為 ${mistake.response}`, 'sub'));
+        if (mistake.question.mode === modes.spell && word.alternate) row.append(make('div', `拼寫替代答案為 ${word.alternate.split(',').join('、')}`, 'sub'));
+        row.append(soundButton(word, '播放發音'));
+        review.append(row);
+      }
+      summary.append(make('h3', '錯題複習'), review);
+    } else if (!unanswered) summary.append(make('p', '這次全答對。'));
+    const actions = make('div', undefined, 'actions');
+    if (quiz.group && !unanswered) {
+      const group = quiz.group;
+      actions.append(button('回今日練習', () => { resetExam(); todayGroup = group; openTab('today'); }, 'primary'), button('再做一回', resetExam));
+    } else actions.append(button('再做一回', resetExam, 'primary'));
+    if (mistakes.length) actions.append(button('拼讀所有錯題', () => { resetExam(); openSpellScope('weak'); }));
+    summary.append(actions);
+    content.replaceChildren(summary);
+    result.focus();
+  }
+
+  function startExam() {
+    const type = byId('test-mode').value;
+    const scope = byId('test-scope').value;
+    const count = plannedCount();
+    if (!count) return;
+    const timed = byId('test-timed').checked;
+    const pool = shuffle(Object.keys(modes));
+    const questions = shuffle(scopeWords(scope)).slice(0, count).map((word, index) => {
+      const mode = modes[type === 'mixed' ? pool[index % pool.length] : type];
+      return { word, mode, options: mode.options ? choiceWords(word, mode) : [] };
+    });
+    const limit = questions.reduce((sum, item) => sum + item.mode.seconds, 0) * 1000;
+    quiz = {
+      type, questions, answers: [],
+      deadline: timed ? Date.now() + limit : 0,
+      official: timed && scope === 'all' && count === 100 && type !== 'mixed',
+      group: scope[0] === 'g' && type !== 'mixed' && count === scopeWords(scope).length ? scope : '',
+    };
+    setup.hidden = true;
+    content.hidden = false;
+    clearInterval(clock);
+    if (timed) clock = setInterval(() => {
+      const left = quiz.deadline - Date.now();
+      if (left <= 0) drawResult();
+      else if (byId('clock')) { byId('clock').textContent = timeText(left); byId('clock').classList.toggle('wrong', left < 30000); }
+    }, 250);
+    drawQuestion();
+  }
+  setup.addEventListener('submit', event => { event.preventDefault(); startExam(); });
+
+  /* ---------- 學習紀錄 ---------- */
+  function openSpellScope(scope) {
+    fillScopes();
+    byId('spell-scope').value = scope;
+    openTab('spelling');
+    buildSpellList();
+  }
+  function openTest(scope, type, start = false) {
+    if (quiz) resetExam();
+    fillScopes();
+    byId('test-scope').value = scope;
+    byId('test-mode').value = type;
+    byId('test-count').value = 'all';
+    byId('test-timed').checked = false;
+    openTab('exam');
+    showTestInfo();
+    if (start) startExam();
+  }
+  const stars = value => value === undefined ? '未測' : `${'★'.repeat(value >= .9 ? 3 : value >= .7 ? 2 : value >= .4 ? 1 : 0).padEnd(3, '☆')} ${Math.round(value * 100)}%`;
+  function drawRecords() {
+    const items = Object.entries(store.words).filter(([en]) => byEnglish.has(en));
+    const right = items.reduce((sum, [, item]) => sum + item.right, 0);
+    const total = items.reduce((sum, [, item]) => sum + item.right + item.wrong, 0);
+    const weak = words.filter(isWeak).sort((a, b) => store.words[b.en].wrong - store.words[a.en].wrong);
+    byId('save-warning').hidden = canSave;
+    byId('totals').replaceChildren(...[
+      ['已測過', `${items.length}／${words.length}`], ['整體答對率', total ? `${Math.round(right / total * 100)}%` : '–'],
+      ['目前錯題', weak.length], ['已背好', known.size],
+    ].map(([label, value]) => { const box = make('div'); box.append(make('strong', value), make('span', label)); return box; }));
+
+    byId('target-rows').replaceChildren(...['spell', 'en-zh', 'hear-zh', 'hear-en', 'zh-hear'].map(type => {
+      const row = make('tr');
+      const item = store.tests[type];
+      const goal = type === 'spell' ? 60 : 88;
+      row.append(make('td', `${modes[type].test}　${modes[type].title}`), make('td', item ? `${item.best} 分` : '未測'), make('td', type === 'spell' ? '60 分' : '平均 88 分'),
+        make('td', !item ? '–' : item.best >= goal ? '達標' : `差 ${goal - item.best} 分`, item ? (item.best >= goal ? 'good' : 'wrong') : ''));
+      return row;
+    }));
+    const four = ['en-zh', 'hear-zh', 'hear-en', 'zh-hear'].map(type => store.tests[type]?.best);
+    const sum = four.reduce((all, value) => all + (value || 0), 0);
+    byId('target-sum').textContent = four.includes(undefined)
+      ? `測驗二～五已完成 ${four.filter(value => value !== undefined).length}／4 項，合計目標 352 分。`
+      : `測驗二～五最佳分數合計 ${sum}／400，${sum >= 352 ? '已達 352 分目標。' : `離 352 分目標還差 ${352 - sum} 分。`}`;
+
+    byId('groups').replaceChildren(...Array.from({ length: groupCount }, (_, index) => {
+      const n = index + 1;
+      const list = groupWords(n);
+      const box = make('div', undefined, 'group');
+      box.append(make('strong', `第 ${n} 組`), make('span', `${list[0].en} – ${list.at(-1).en}`, 'sub'),
+        make('span', `選擇 ${stars(store.groups[`g${n}:choice`])}`), make('span', `拼寫 ${stars(store.groups[`g${n}:spell`])}`));
+      const actions = make('div', undefined, 'actions');
+      for (const [label, action] of [['拼讀', () => openSpellScope(`g${n}`)], ['選擇', () => openTest(`g${n}`, 'en-zh')], ['拼寫', () => openTest(`g${n}`, 'spell')]]) {
+        const control = button(label, action, 'small');
+        control.setAttribute('aria-label', `第 ${n} 組${label}`);
+        actions.append(control);
+      }
+      box.append(actions);
+      return box;
+    }));
+
+    byId('weak-actions').hidden = !weak.length;
+    byId('weak-list').replaceChildren(...(weak.length ? weak.map(word => {
+      const row = make('li');
+      row.append(make('strong', word.en), make('div', `${word.zh}　錯 ${store.words[word.en].wrong} 次`));
+      return row;
+    }) : [make('li', '目前沒有錯題。')]));
+  }
+  byId('weak-spell').addEventListener('click', () => openSpellScope('weak'));
+  byId('weak-test').addEventListener('click', () => openTest('weak', 'spell'));
+  byId('clear-records').addEventListener('click', () => byId('clear-dialog').showModal());
+  byId('clear-no').addEventListener('click', () => byId('clear-dialog').close());
+  byId('clear-yes').addEventListener('click', () => {
+    store.words = {}; store.groups = {}; store.tests = {}; store.heard = {}; store.done = {};
+    todayGroup = '';
+    save();
+    byId('clear-dialog').close();
+    fillScopes();
+    drawRecords();
+  });
+
+  /* ---------- 今日練習 ---------- */
+  function openSpellAndPlay(scope) { openSpellScope(scope); startSpelling(); }
+  function drawToday() {
+    const all = Array.from({ length: groupCount }, (_, index) => `g${index + 1}`);
+    if (!todayGroup) todayGroup = all.find(id => !groupDone(id)) || 'g1';
+    const id = todayGroup;
+    const doneToday = Object.values(store.done).filter(day => day === dayKey()).length;
+    byId('today-count').textContent = `今天完成 ${doneToday} 組，總進度 ${all.filter(groupDone).length}／${groupCount} 組`;
+    byId('today-group').replaceChildren(...all.map(item => {
+      const option = make('option', `第 ${item.slice(1)} 組${groupDone(item) ? ' ✓' : ''}`);
+      option.value = item;
+      return option;
+    }));
+    byId('today-group').value = id;
+    const percent = value => value === undefined ? '' : `，最佳 ${Math.round(value * 100)}%`;
+    const choice = store.groups[`${id}:choice`];
+    const spell = store.groups[`${id}:spell`];
+    const weak = words.filter(isWeak).length;
+    const steps = [
+      ['聽拼讀', '跟著唸，先正常再放慢', Boolean(store.heard[id]), () => openSpellAndPlay(id)],
+      ['選中文', `答對 80% 達標${percent(choice)}`, choice >= choiceGoal, () => openTest(id, 'en-zh', true)],
+      ['拼英文', `答對 60% 達標${percent(spell)}`, spell >= spellGoal, () => openTest(id, 'spell', true)],
+      ['複習錯題', weak ? `目前 ${weak} 個，連續答對 2 次就移出` : '目前沒有錯題', !weak, () => openTest('weak', 'spell', true)],
+    ];
+    const current = steps.findIndex(step => !step[2]);
+    byId('today-steps').replaceChildren(...steps.map(([name, detail, done, action], index) => {
+      const row = make('li', undefined, done ? 'done' : '');
+      const what = make('div', undefined, 'what');
+      what.append(make('strong', name), make('span', detail, 'sub'));
+      const go = button(done ? '再練' : '開始', action, index === current ? 'primary' : '');
+      go.setAttribute('aria-label', `${name}，${done ? '已完成，再練一次' : '開始'}`);
+      go.disabled = index === 3 && !weak;
+      const dot = make('span', done ? '✓' : index + 1, 'dot');
+      dot.setAttribute('aria-hidden', 'true');
+      row.append(dot, what, go);
+      return row;
+    }));
+    const next = all.find(item => !groupDone(item));
+    byId('today-next').hidden = !groupDone(id) || !next;
+  }
+  byId('today-group').addEventListener('change', event => { todayGroup = event.target.value; drawToday(); });
+  byId('today-next').addEventListener('click', () => { todayGroup = ''; drawToday(); });
+
+  /* ---------- 外觀 ---------- */
+  byId('theme').value = store.theme;
+  byId('theme').addEventListener('change', event => {
+    store.theme = event.target.value;
+    if (store.theme) document.documentElement.dataset.theme = store.theme; else delete document.documentElement.dataset.theme;
+    save();
+  });
+
+__APP_JS__
+  /* ---------- 啟動 ---------- */
+  byId('spell-times').value = String(store.player.times);
+  byId('spell-rate').value = store.player.rate;
+  byId('spell-slow').value = store.player.slow;
+  byId('spell-gap').value = store.player.extra;
+  byId('spell-read-zh').checked = store.player.zh;
+  byId('spell-read-letters').checked = store.player.letters;
+  byId('spell-auto').checked = store.player.auto;
+  byId('spell-order').value = store.player.order;
+  save();
+  showPlayerSettings();
+  fillScopes();
+  drawDictionary();
+  buildSpellList();
+  drawCard();
+  showTestInfo();
+  drawToday();
+  </script>
+</body>
+</html>
