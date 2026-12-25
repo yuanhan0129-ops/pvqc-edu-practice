@@ -1,5 +1,5 @@
 // 整個練習檔存進手機，之後先讀本機版本；有新版時在背景下載，下次開啟生效
-const cacheName = 'pvqc-edu-de82465ef25e';
+const cacheName = 'pvqc-edu-61449b58e099';
 const files = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys()

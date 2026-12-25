@@ -300,7 +300,7 @@
       <h3>離 B1 目標還差多少</h3>
       <table><thead><tr><th scope="col">題型</th><th scope="col">最佳分數</th><th scope="col">目標</th><th scope="col">差距</th></tr></thead><tbody id="target-rows"></tbody></table>
       <p id="target-sum"></p>
-      <p class="sub">只計算「全部單字、100 題、限時」的成績。目標依 2017 年對照表換算，報考前請向考場確認。</p>
+      <p class="sub">B1 必須加考測驗一。只計算「全部單字、100 題、限時」的成績。目標依 GLAD 官網 2023 年起適用的對照表，學校是否採認請先向國際處確認。</p>
       <h3>分組進度</h3>
       <div id="groups" class="groups"></div>
       <h3>錯題</h3>
@@ -1121,7 +1121,7 @@
       ['目前錯題', weak.length], ['已背好', known.size],
     ].map(([label, value]) => { const box = make('div'); box.append(make('strong', value), make('span', label)); return box; }));
 
-    byId('target-rows').replaceChildren(...['spell', 'en-zh', 'hear-zh', 'hear-en', 'zh-hear'].map(type => {
+    byId('target-rows').replaceChildren(...['spell', 'en-zh', 'hear-zh', 'hear-en', 'zh-hear', 'en-hear'].map(type => {
       const row = make('tr');
       const item = store.tests[type];
       const goal = type === 'spell' ? 60 : 88;
@@ -1129,11 +1129,14 @@
         make('td', !item ? '–' : item.best >= goal ? '達標' : `差 ${goal - item.best} 分`, item ? (item.best >= goal ? 'good' : 'wrong') : ''));
       return row;
     }));
-    const four = ['en-zh', 'hear-zh', 'hear-en', 'zh-hear'].map(type => store.tests[type]?.best);
-    const sum = four.reduce((all, value) => all + (value || 0), 0);
-    byId('target-sum').textContent = four.includes(undefined)
-      ? `測驗二～五已完成 ${four.filter(value => value !== undefined).length}／4 項，合計目標 352 分。`
-      : `測驗二～五最佳分數合計 ${sum}／400，${sum >= 352 ? '已達 352 分目標。' : `離 352 分目標還差 ${352 - sum} 分。`}`;
+    const five = ['en-zh', 'hear-zh', 'hear-en', 'zh-hear', 'en-hear'].map(type => store.tests[type]?.best);
+    const sum = five.reduce((all, value) => all + (value || 0), 0);
+    const tested = five.filter(value => value !== undefined);
+    const low = tested.filter(value => value < 70).length;
+    byId('target-sum').textContent = (tested.length < 5
+      ? `測驗二～六已完成 ${tested.length}／5 項，合計目標 440 分。`
+      : `測驗二～六最佳分數合計 ${sum}／500，${sum >= 440 ? '已達 440 分目標。' : `離 440 分目標還差 ${440 - sum} 分。`}`)
+      + (low ? `有 ${low} 項未滿 70 分，每項都要 70 分以上。` : '');
 
     byId('groups').replaceChildren(...Array.from({ length: groupCount }, (_, index) => {
       const n = index + 1;
