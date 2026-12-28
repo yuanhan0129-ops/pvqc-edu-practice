@@ -16,8 +16,15 @@ for i, theme in enumerate(json.loads((here / 'scenes.json').read_text()), 1):
             scenes[en] = {'scene': f'{i}-{j}', 'rank': rank, 'theme': theme['theme'], 'part': part['name']}
 assert set(scenes) == {r['en'] for r in rows}
 words = json.dumps([{**{k: r[k] for k in ('en', 'zh', 'pos', 'alternate', 'number')}, **scenes[r['en']]} for r in rows], ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+def supplement(folder, names):
+    """補充資料放獨立檔案，不動官方字表；標「待確認」的不放進頁面"""
+    hints, phrases, confusables = (json.loads((folder / f'{name}.json').read_text()) for name in ('hints', 'phrases', 'confusables'))
+    assert {*hints, *phrases, *(en for group in confusables for en in group)} <= names
+    hints = {en: item for en, item in hints.items() if 'status' not in item}
+    return json.dumps({'hints': hints, 'phrases': phrases, 'confusables': confusables}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 page = (here / 'template.html').read_text()
-for key, value in (('__WORD_DATA__', words), ('__AUDIO_DATA__', (work / 'audio.json').read_text()), ('__SPELL_DATA__', (work / 'spell-audio.json').read_text())):
+for key, value in (('__WORD_DATA__', words), ('__AUDIO_DATA__', (work / 'audio.json').read_text()), ('__SPELL_DATA__', (work / 'spell-audio.json').read_text()),
+                   ('__EXTRA_DATA__', supplement(here, {r['en'] for r in rows}))):
     assert page.count(key) == 1, key
     page = page.replace(key, value)
 head = '''<meta name="robots" content="noindex,nofollow">

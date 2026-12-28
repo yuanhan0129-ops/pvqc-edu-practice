@@ -1,5 +1,5 @@
 // 每個檔案依內容版本各自存放：只重新下載有變動的檔案，存到一半中斷也能接續
-const files = {"": "c312b56a4b92", "manifest.webmanifest": "326cc9b9e138", "icon-180.png": "8ac95ed3c46f", "icon-192.png": "c960da5fb16a", "icon-512.png": "1804e8270290", "ai/": "dd67b59a0f30", "edu/": "230ab8882390"};
+const files = {"": "8d975fb33dd1", "manifest.webmanifest": "326cc9b9e138", "icon-180.png": "8ac95ed3c46f", "icon-192.png": "c960da5fb16a", "icon-512.png": "1804e8270290", "ai/": "8624fa35a8fb", "edu/": "63726ab0192e"};
 const cacheName = 'pvqc-files';
 const scope = self.registration.scope;
 const keyOf = path => new URL(`${path}?v=${files[path]}`, scope).href;

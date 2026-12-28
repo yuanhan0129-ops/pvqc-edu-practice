@@ -15,9 +15,6 @@ swap('每天 4 組，6 天走完 550 字，最後一天做完整模擬測驗。'
 swap('詞彙與單字發音取自 GLAD 官方 Demo，字母與中文發音為 Mac 語音合成。', '詞彙與單字發音取自 GLAD 官方 AI 專業級資料，字母與中文發音為 Mac 語音合成。')
 swap('pvqc-edu-v2', 'pvqc-ai-v1', page.count('pvqc-edu-v2'))
 swap('<option value="phr.">片語</option></select>', '<option value="phr.">片語</option><option value="abbr.">縮寫</option></select>')
-# AI 類有不少同義詞與「縮寫／全名」配對，選項不可與正解共用任何一個釋義
-swap("  function choiceWords(word, mode) {\n", "  const senses = new Map(words.map(word => [word, new Set(normalize(word.zh).replace(/\\([^)]*\\)/g, '').split(/[;；，,]/).map(text => text.trim().replace(/的$/, '')).filter(Boolean))]));\n  const sameSense = (a, b) => [...senses.get(a)].some(text => senses.get(b).has(text));\n  function choiceWords(word, mode) {\n")
-swap("if (seen.has(value) || normalize(other.zh) === normalize(word.zh)", "if (seen.has(value) || choices.some(item => sameSense(item, other))")
 # scenes.json：12 類情境分組，字序即練習順序；每個字必須剛好出現一次
 scenes, rank = {}, 0
 for i, theme in enumerate(json.loads((here / 'scenes.json').read_text()), 1):
@@ -31,6 +28,13 @@ data = json.dumps([{**{k: r[k] for k in ('en', 'zh', 'pos', 'alternate', 'number
 swap('__WORD_DATA__', data)
 swap('__AUDIO_DATA__', (here / 'audio.json').read_text())
 swap('__SPELL_DATA__', (here / 'spell-audio.json').read_text())
+def supplement(folder, names):
+    """補充資料放獨立檔案，不動官方字表；標「待確認」的不放進頁面"""
+    hints, phrases, confusables = (json.loads((folder / f'{name}.json').read_text()) for name in ('hints', 'phrases', 'confusables'))
+    assert {*hints, *phrases, *(en for group in confusables for en in group)} <= names
+    hints = {en: item for en, item in hints.items() if 'status' not in item}
+    return json.dumps({'hints': hints, 'phrases': phrases, 'confusables': confusables}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+swap('__EXTRA_DATA__', supplement(here, {r['en'] for r in rows}))
 swap('__APP_HEAD__', ''); swap('__APP_JS__', '')
 import re
 left = re.findall(r'.{20}(?:教育|550).{10}', re.sub(r'<script id="(?:words|audio|spell)-data".*?</script>', '', page, flags=re.S))

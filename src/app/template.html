@@ -190,6 +190,41 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     .settings { grid-template-columns:1fr; } .settings .field { width:100%; max-width:none; }
     .check { min-height:44px; } .key { display:none; }
   }
+
+  .star { flex:none; width:44px; min-width:44px; min-height:44px; padding:0; font-size:21px; line-height:1; color:var(--muted); }
+  .star[aria-pressed=true] { color:#a97900; border-color:#a97900; }
+  :root[data-theme=dark] .star[aria-pressed=true] { color:#ffd34d; border-color:#ffd34d; }
+  @media(prefers-color-scheme:dark) { :root:not([data-theme]) .star[aria-pressed=true] { color:#ffd34d; border-color:#ffd34d; } }
+  .num .star { display:flex; margin:3px auto 0; }
+  .lesson { position:relative; }
+  .lesson .star { position:absolute; top:8px; right:8px; }
+  #card, .spell-card { padding-top:54px; }
+  .smart { margin:16px 0 28px; padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
+  .smart h3, .part-title { margin:0; font-size:18px; }
+  .smart p { margin:8px 0 0; }
+  .smart .btn { min-height:44px; }
+  .smart .actions { margin:14px 0; }
+  .info { margin:6px 0 0; color:var(--muted); font-size:15px; }
+  .notes { display:grid; gap:5px; margin:12px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--soft); text-align:left; }
+  .notes p { margin:0; overflow-wrap:anywhere; }
+  .notes b { color:var(--muted); font-size:13px; margin-right:9px; }
+  .diff { margin:10px 0 0; font-size:21px; letter-spacing:.04em; overflow-wrap:anywhere; }
+  .diff b { color:var(--muted); font-size:13px; letter-spacing:0; margin-right:9px; }
+  .diff .miss { background:var(--goodbg); color:var(--good); font-weight:750; border-radius:4px; text-decoration:underline; }
+  .diff .extra { background:var(--badbg); color:var(--bad); border-radius:4px; text-decoration:line-through; }
+  .learn { margin:12px 0 0; font-size:clamp(27px,7vw,40px); font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:10px; }
+  .chips .btn { min-height:44px; padding:4px 12px; font-size:14px; }
+  .chips .btn[aria-pressed=true] { background:var(--fill); border-color:var(--fill); color:#fff; }
+  #drill .question { margin:18px 0; }
+  .question-head .tools { display:flex; align-items:center; gap:10px; }
+  .word-row { display:flex; align-items:center; gap:9px; }
+  .word-row .what { flex:1; min-width:0; overflow-wrap:anywhere; }
+  @media(max-width:700px) {
+    .num { width:54px; padding-inline:4px; }
+    .en { width:30%; }
+    #drill form .actions .btn { flex:1; min-height:48px; padding-inline:6px; }
+  }
 </style>
 </head>
 <body>
@@ -210,20 +245,34 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   <main class="wrap">
     <p class="sr" id="audio-alert" role="status"></p>
     <section class="panel pad section" id="today" aria-labelledby="today-title">
-      <div class="bar" style="padding:0"><div><h2 id="today-title">今日練習</h2><p id="today-count"></p></div>
+      <div id="today-home">
+      <h2 id="today-title" tabindex="-1">今日練習</h2>
+      <div class="smart">
+        <div class="head"><h3>智慧練習</h3><button type="button" class="btn" id="star-open"></button></div>
+        <p id="smart-status"></p>
+        <progress id="smart-bar" class="progress" aria-label="今日進度"></progress>
+        <p id="smart-left" class="sub"></p>
+        <div id="smart-actions" class="actions"></div>
+        <label class="stacked">考試日期 <input type="date" id="exam-date" class="field"></label>
+        <p id="exam-note" class="sub" role="status"></p>
+      </div>
+      <div class="bar" style="padding:0"><div><h3 class="part-title">分組練習</h3><p id="today-count"></p></div>
         <div class="options" style="flex-wrap:nowrap;max-width:100%"><label class="stacked" id="group-by-box" style="flex:none">分組方式 <select id="group-by" class="field"><option value="scene">依情境</option><option value="alpha">依字母</option></select></label><label class="stacked" style="min-width:0">組別 <select id="today-group" class="field"></select></label></div></div>
       <ol id="today-steps" class="steps"></ol>
       <button type="button" class="btn primary" id="today-next" hidden>練下一組</button>
       <p class="sub" id="today-plan">每天 4 組，6 天走完 550 字，最後一天做完整模擬測驗。</p>
       <p class="sub" id="offline-state" role="status"></p>
+      </div>
+      <div id="drill" hidden></div>
     </section>
     <section class="panel" id="dictionary" aria-labelledby="dict-title" hidden>
       <div class="bar">
         <div><h2 id="dict-title" tabindex="-1">英中單字表</h2><p id="match-count" role="status">載入詞彙中</p></div>
-        <div class="filters"><input id="search" class="field" type="search" aria-label="搜尋英文或中文" placeholder="搜尋英文或中文" autocomplete="off"><select id="dict-theme" class="field" aria-label="情境"><option value="">全部情境</option></select><select id="dict-pos" class="field" aria-label="詞性"><option value="">全部詞性</option><option value="n.">名詞</option><option value="v.">動詞</option><option value="adj.">形容詞</option><option value="phr.">片語</option></select><select id="dict-state" class="field" aria-label="學習狀態"><option value="">全部狀態</option><option value="known">已背好</option><option value="unknown">未背好</option><option value="weak">錯題</option></select></div>
+        <div class="filters"><input id="search" class="field" type="search" aria-label="搜尋英文或中文" placeholder="搜尋英文或中文" autocomplete="off"><select id="dict-theme" class="field" aria-label="情境"><option value="">全部情境</option></select><select id="dict-pos" class="field" aria-label="詞性"><option value="">全部詞性</option><option value="n.">名詞</option><option value="v.">動詞</option><option value="adj.">形容詞</option><option value="phr.">片語</option></select><select id="dict-state" class="field" aria-label="學習狀態"><option value="">全部狀態</option><option value="known">已背好</option><option value="unknown">未背好</option><option value="star">星號</option><option value="weak">錯題</option><option value="spellweak">拼寫錯題</option><option value="lvA">拼寫 A 級</option><option value="lvB">拼寫 B 級</option><option value="lvC">拼寫 C 級</option><option value="lv0">拼寫未分類</option></select></div>
       </div>
+      <div id="dict-tags" class="chips" style="margin:0;padding:0 16px 14px"></div>
       <table aria-label="英中詞彙">
-        <thead><tr><th class="num" scope="col">序號</th><th class="en" scope="col">英文</th><th class="pos" scope="col">詞性</th><th scope="col">中文釋義</th><th class="play" scope="col">發音／背好</th></tr></thead>
+        <thead><tr><th class="num" scope="col">序號／星號</th><th class="en" scope="col">英文</th><th class="pos" scope="col">詞性</th><th scope="col">中文釋義</th><th class="play" scope="col">發音／背好</th></tr></thead>
         <tbody id="word-rows"></tbody>
       </table>
       <div class="footbar">
@@ -235,6 +284,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       <h2 id="spelling-title">自動拼讀</h2>
       <p id="spell-progress" class="sub"></p>
       <div class="lesson spell-card">
+        <span id="spell-star"></span>
         <p id="spell-zh"></p>
         <h3 id="spell-en" lang="en"></h3>
         <div id="spell-letters" class="letters" aria-hidden="true"></div>
@@ -246,6 +296,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         <button type="button" class="btn" id="spell-next">下一個</button>
       </div>
       <div class="quick"><label class="stacked">練習範圍 <select id="spell-scope" class="field"></select></label><label class="check"><input type="checkbox" id="spell-read-letters">拼讀字母</label></div>
+      <div id="spell-tags" class="chips"></div>
       <details class="more"><summary id="spell-summary">播放設定</summary>
       <div class="settings">
         <label class="stacked">每個字讀幾遍 <select id="spell-times" class="field"><option value="1">1 遍</option><option value="2">2 遍</option><option value="3">3 遍</option><option value="4">4 遍</option><option value="5">5 遍</option><option value="6">6 遍</option><option value="7">7 遍</option><option value="8">8 遍</option><option value="9">9 遍</option><option value="10">10 遍</option></select></label>
@@ -263,6 +314,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         <div><h2 id="study-title">單字卡</h2><p id="card-progress" class="sub"></p></div>
         <div class="options"><label class="stacked">範圍 <select id="card-scope" class="field"></select></label><label class="stacked">學習方式 <select id="study-mode" class="field"><option value="read">英中對照</option><option value="spell">看中文拼寫</option></select></label></div>
       </div>
+      <div id="card-tags" class="chips"></div>
       <div id="card" class="lesson"></div>
       <div class="actions">
         <button type="button" class="btn" id="previous-word">上一個</button>
@@ -274,10 +326,11 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       <h2 id="exam-title">模擬測驗</h2>
       <form id="exam-setup" class="setup">
         <div class="options">
-          <label class="stacked">題型 <select id="test-mode" class="field"><option value="mixed">六種題型混合</option><option value="spell">測驗一　看中文，拼寫英文</option><option value="en-zh">測驗二　看英文，選中文</option><option value="hear-zh">測驗三　聽英文，選中文</option><option value="hear-en">測驗四　聽英文，選英文</option><option value="zh-hear">測驗五　看中文，選英文發音</option><option value="en-hear">測驗六　看英文，選英文發音</option></select></label>
+          <label class="stacked">題型 <select id="test-mode" class="field"><option value="mixed">六種題型混合</option><option value="full">完整模擬考（測驗一～六，共 600 題）</option><option value="spell">測驗一　看中文，拼寫英文</option><option value="en-zh">測驗二　看英文，選中文</option><option value="hear-zh">測驗三　聽英文，選中文</option><option value="hear-en">測驗四　聽英文，選英文</option><option value="zh-hear">測驗五　看中文，選英文發音</option><option value="en-hear">測驗六　看英文，選英文發音</option></select></label>
           <label class="stacked">範圍 <select id="test-scope" class="field"></select></label>
           <label class="stacked">題數 <select id="test-count" class="field"><option value="10">10 題</option><option value="20">20 題</option><option value="50">50 題</option><option value="100">100 題</option><option value="all">範圍內全部</option></select></label>
         </div>
+        <div id="test-tags" class="chips"></div>
         <p style="margin:14px 0 0"><label class="check"><input type="checkbox" id="test-timed">限時作答（選擇題每題 6 秒，拼寫每題 12 秒）</label></p>
         <p class="sub" id="test-info" role="status"></p>
         <div class="actions" style="margin-top:14px"><button class="btn primary" id="test-start">開始作答</button><button type="button" class="btn" id="official">套用正式規格（100 題限時）</button></div>
@@ -296,13 +349,13 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       <h3>分組進度</h3>
       <div id="groups" class="groups"></div>
       <h3>錯題</h3>
-      <p class="sub">答錯會自動加入，之後連續答對 2 次就移出。</p>
+      <p class="sub">選擇題和拼寫分開計算，各自連續答對 2 次才移出。舊紀錄分不出題型，兩邊都要答對。快速分類拼錯的字列入 B、C，不列入錯題。</p>
       <div id="weak-actions" class="actions" style="margin-top:10px"><button type="button" class="btn primary" id="weak-spell">拼讀錯題</button><button type="button" class="btn" id="weak-test">拼寫錯題</button></div>
       <ul id="weak-list" class="review list-scroll"></ul>
     </section>
     <dialog id="clear-dialog" aria-labelledby="clear-title">
       <h2 id="clear-title">清除所有練習紀錄？</h2>
-      <p>作答次數、錯題、分組進度和測驗成績都會刪除，無法復原。「已背好」標記會保留。</p>
+      <p>作答次數、錯題、拼寫等級、分類與今日進度、分組進度和測驗成績都會刪除，無法復原。星號、「已背好」標記和考試日期會保留。</p>
       <div class="actions"><button type="button" class="btn" id="clear-no">取消</button><button type="button" class="btn wrong" id="clear-yes">清除紀錄</button></div>
     </dialog>
     <noscript>請在瀏覽器啟用 JavaScript 以使用詞彙表與練習功能。</noscript>
@@ -311,12 +364,14 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   <script id="words-data" type="application/json">__WORD_DATA__</script>
   <script id="audio-data" type="application/json">__AUDIO_DATA__</script>
   <script id="spell-data" type="application/json">__SPELL_DATA__</script>
+  <script id="extra-data" type="application/json">__EXTRA_DATA__</script>
   <script>
   'use strict';
   const byId = (id) => document.getElementById(id);
   const words = JSON.parse(byId('words-data').textContent);
   const clips = JSON.parse(byId('audio-data').textContent);
   const spellAudio = JSON.parse(byId('spell-data').textContent);
+  const extra = JSON.parse(byId('extra-data').textContent);
   const byEnglish = new Map(words.map(word => [word.en, word]));
   const speakerIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
 
@@ -349,9 +404,79 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     return copy;
   }
 
+  /* ---------- 難點、同義字、提示 ---------- */
+  const lettersOf = word => word.en.replace(/[^a-z]/gi, '').length;
+  const isAbbr = word => word.pos.includes('abbr');
+  const lookalikes = new Map();
+  for (const group of extra.confusables) for (const en of group) lookalikes.set(en, new Set([...(lookalikes.get(en) || []), ...group.filter(other => other !== en)]));
+  const tagRules = {
+    abbr: ['縮寫', isAbbr],
+    short: ['短字', word => !isAbbr(word) && lettersOf(word) <= 5],
+    long: ['長字', word => !isAbbr(word) && lettersOf(word) >= 9],
+    mixed: ['易混淆', word => lookalikes.has(word.en)],
+  };
+  // 釋義相同或重疊的字
+  const senses = new Map(words.map(word => [word, new Set(normalize(word.zh).replace(/\([^)]*\)/g, '').split(/[;；，,]/).map(text => text.trim().replace(/的$/, '')).filter(Boolean))]));
+  const sameSense = (a, b) => [...senses.get(a)].some(text => senses.get(b).has(text));
+  const peers = new Map(words.map(word => [word, words.filter(other => other !== word && sameSense(word, other))]));
+  const synonymText = '意思對，但這題要的是另一個字，請再拼一次。';
+  const synonymOf = (word, text) => Boolean(text) && peers.get(word).find(other => correctSpelling(other, text));
+  // 有同義字時才顯示詞性和字母數，分得出要拼哪一個
+  function infoLine(word) {
+    if (!peers.get(word).length) return '';
+    const size = word.en.split(' ').map(part => part.replace(/[^a-z]/gi, '').length);
+    return `${isAbbr(word) ? '縮寫' : word.pos}　${size.join('＋')} 個字母`;
+  }
+  function noteLines(lines) {
+    const box = make('div', undefined, 'notes');
+    box.append(...lines.map(([label, text]) => { const line = make('p'); line.append(make('b', label), text); return line; }));
+    return box;
+  }
+  // 答完才看的補充；沒有資料就不顯示
+  function noteBox(word) {
+    const { full, syllables } = extra.hints[word.en] || {};
+    const phrase = extra.phrases[word.en];
+    const mixed = [...(lookalikes.get(word.en) || [])].map(en => `${en} ${byEnglish.get(en).zh.split(/[；，]/)[0]}`);
+    const lines = [...(full ? [['全名', full]] : []), ...(syllables ? [['音節', syllables]] : []),
+      ...(phrase ? [['搭配', `${phrase.en}（${phrase.zh}）`]] : []), ...(mixed.length ? [['易混淆', mixed.join('、')]] : [])];
+    return lines.length ? [noteLines(lines)] : [];
+  }
+  // 作答前的提示只給開頭，不直接給答案
+  function hintBox(word) {
+    const { full, syllables } = extra.hints[word.en] || {};
+    const phrase = extra.phrases[word.en];
+    const blank = text => text[0] + text.slice(1).replace(/[a-z]/gi, '_');
+    const size = word.en.split(' ').map(part => part.replace(/[^a-z]/gi, '').length).join('＋');
+    return noteLines([...(full ? [['全名', full]] : []), ['開頭', `${word.en[0]}，共 ${size} 個字母`],
+      ...(syllables ? [['音節', syllables.split(/([· -])/).map(part => part.length > 1 ? blank(part) : part).join('')]] : []),
+      ...(phrase ? [['搭配', `${phrase.en.replace(word.en, blank(word.en))}（${phrase.zh}）`]] : [])]);
+  }
+  // 對照正確拼法與輸入，標出漏掉和多打的字母
+  function diffBox(word, typed) {
+    const a = [...word.en];
+    const b = [...typed];
+    const same = (i, j) => a[i].toLowerCase() === b[j].toLowerCase();
+    const size = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) size[i][j] = same(i, j) ? size[i + 1][j + 1] + 1 : Math.max(size[i + 1][j], size[i][j + 1]);
+    // 對得上的字母不到一半就不逐字母標，直接看正確拼法
+    if (size[0][0] * 2 < a.length) return [];
+    const right = make('p', undefined, 'diff');
+    const mine = make('p', undefined, 'diff');
+    right.append(make('b', '正確'));
+    mine.append(make('b', '你打的'));
+    let i = 0;
+    let j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && same(i, j)) { right.append(make('span', a[i])); mine.append(make('span', b[j])); i += 1; j += 1; }
+      else if (j >= b.length || (i < a.length && size[i + 1][j] >= size[i][j + 1])) { right.append(make('span', a[i], 'miss')); i += 1; }
+      else { mine.append(make('span', b[j], 'extra')); j += 1; }
+    }
+    return [right, mine];
+  }
+
   /* ---------- 學習紀錄 ---------- */
   const storeKey = 'pvqc-edu-v2';
-  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', groupBy: 'scene', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, scope: 'all', order: 'alpha' } });
+  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', groupBy: 'scene', starred: [], sort: null, smart: null, examDate: '', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, scope: 'all', order: 'alpha' } });
   let canSave = true;
   function loadStore() {
     const base = defaults();
@@ -362,19 +487,53 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   }
   const store = loadStore();
   const known = new Set(store.known);
+  const starred = new Set(store.starred);
   function save() {
     store.known = [...known];
+    store.starred = [...starred];
     try { localStorage.setItem(storeKey, JSON.stringify(store)); canSave = true; } catch { canSave = false; }
   }
-  // 答錯就進錯題，之後連續答對 2 次才移出
-  function record(word, correct) {
+  const dayKey = () => new Date().toLocaleDateString('sv');
+  const nextDay = () => { const date = new Date(); date.setDate(date.getDate() + 1); return date.toLocaleDateString('sv'); };
+  // 拼寫另存在 sp：對錯次數、連對、最後練習時間、等級（空白為未分類）、已在幾個不同天拼對、下次複習日。
+  // 舊紀錄分不出題型，沒有 sp 時沿用原本的錯題標記
+  const blankSpell = item => ({ right: 0, wrong: 0, streak: 0, last: 0, level: '', days: 0, day: '', due: '', ms: 0, weak: Boolean(item?.weak) });
+  const spellOf = word => { const item = store.words[word.en]; return { ...blankSpell(item), ...item?.sp }; };
+  function gradeSpelling(sp, correct, blank, sorting) {
+    const today = dayKey();
+    sp.last = Date.now();
+    if (correct) {
+      sp.right += 1; sp.streak += 1;
+      if (sp.streak >= 2) sp.weak = false;
+      if (sorting) { sp.level = 'A'; sp.days = 0; sp.due = ''; }
+      else if (sp.level !== 'A') {
+        // 不同天各拼對一次，共 2 次才升 A
+        if (sp.day !== today) sp.days += 1;
+        if (sp.days >= 2) { sp.level = 'A'; sp.days = 0; sp.due = ''; } else sp.due = nextDay();
+      }
+      sp.day = today;
+      return;
+    }
+    sp.wrong += 1; sp.streak = 0; sp.days = 0; sp.day = '';
+    if (sorting) { sp.level = blank ? 'C' : 'B'; return; }
+    sp.level = sp.level === 'A' ? 'B' : sp.level || (blank ? 'C' : 'B');
+    sp.weak = true;
+    sp.due = nextDay();
+  }
+  // 選擇題只動 weak／streak，拼寫只動 sp；答錯就進各自的錯題，連續答對 2 次才移出
+  function record(word, correct, type, blank = false, sorting = false, ms = 0) {
     const item = store.words[word.en] || { right: 0, wrong: 0, streak: 0, weak: false };
-    if (correct) { item.right += 1; item.streak += 1; if (item.streak >= 2) item.weak = false; }
-    else { item.wrong += 1; item.streak = 0; item.weak = true; }
+    item.sp = { ...blankSpell(item), ...item.sp };
+    if (correct) item.right += 1; else item.wrong += 1;
+    if (type === 'spell') { gradeSpelling(item.sp, correct, blank, sorting); if (correct && ms) item.sp.ms = ms; }
+    else if (correct) { item.streak += 1; if (item.streak >= 2) item.weak = false; }
+    else { item.streak = 0; item.weak = true; }
     store.words[word.en] = item;
     save();
   }
-  const isWeak = word => Boolean(store.words[word.en]?.weak);
+  const isSpellWeak = word => spellOf(word).weak;
+  const isWeak = word => Boolean(store.words[word.en]?.weak) || isSpellWeak(word);
+  const levelWords = level => words.filter(word => spellOf(word).level === level);
   const groupSize = 25;
   // 分組：依情境（單字帶有 scene 時才有）或依字母。兩種分組的編號不同，進度分開保存
   const hasScenes = words.every(word => word.scene);
@@ -395,16 +554,40 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   const choiceGoal = .8;
   const spellGoal = .6;
   const groupDone = id => store.groups[`${id}:choice`] >= choiceGoal && store.groups[`${id}:spell`] >= spellGoal;
-  const dayKey = () => new Date().toLocaleDateString('sv');
   let todayGroup = '';
 
   function scopeWords(scope) {
     if (scope === 'weak') return orderedWords().filter(isWeak);
+    if (scope === 'spellweak') return orderedWords().filter(isSpellWeak);
+    if (scope === 'star') return orderedWords().filter(word => starred.has(word.en));
+    if (/^lv[ABC0]$/.test(scope)) return orderedWords().filter(word => spellOf(word).level === scope[2].replace('0', ''));
     if (scope === 'new') return orderedWords().filter(word => !store.words[word.en]);
     if (scope === 'unknown') return orderedWords().filter(word => !known.has(word.en));
     if (groupById.has(scope)) return groupById.get(scope).list;
     if (scope[0] === 't') return sceneOrder.filter(word => word.theme === themeNames[scope.slice(1) - 1]);
     return orderedWords();
+  }
+  // 難點可複選：符合任一個就列入，再與所選範圍取交集
+  const viewTags = { spell: new Set(), card: new Set(), test: new Set(), dict: new Set() };
+  function viewWords(view, scope) {
+    const list = scopeWords(scope);
+    return viewTags[view].size ? list.filter(word => [...viewTags[view]].some(tag => tagRules[tag][1](word))) : list;
+  }
+  function setTags(view, changed) {
+    const box = byId(`${view}-tags`);
+    box.replaceChildren(make('span', '難點', 'sub'), ...Object.entries(tagRules).filter(([, [, test]]) => words.some(test)).map(([tag, [label]]) => {
+      const chip = button(label, () => {
+        if (viewTags[view].has(tag)) viewTags[view].delete(tag); else viewTags[view].add(tag);
+        chip.setAttribute('aria-pressed', String(viewTags[view].has(tag)));
+        changed();
+      });
+      chip.setAttribute('aria-pressed', 'false');
+      return chip;
+    }));
+  }
+  function clearTags(view) {
+    viewTags[view].clear();
+    byId(`${view}-tags`).querySelectorAll('.btn').forEach(chip => chip.setAttribute('aria-pressed', 'false'));
   }
   function themeBox(theme, index, options) {
     const box = make('optgroup');
@@ -416,7 +599,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     for (const id of ['spell-scope', 'card-scope', 'test-scope']) {
       const select = byId(id);
       const current = select.value || (id === 'spell-scope' ? store.player.scope : 'all');
-      const items = [['all', '全部單字'], ['weak', '錯題'], ['new', '還沒測過'], ['unknown', '未標記已背好']];
+      const items = [['all', '全部單字'], ['star', '星號'], ['weak', '錯題'], ['spellweak', '拼寫錯題'], ['lvB', '拼寫 B 級'], ['lvC', '拼寫 C 級'], ['lvA', '拼寫 A 級'], ['lv0', '拼寫未分類'], ['new', '還沒測過'], ['unknown', '未標記已背好']];
       const toOption = ([value, label]) => {
         const option = make('option', `${label}（${scopeWords(value).length}）`);
         option.value = value;
@@ -430,6 +613,29 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       select.value = current;
       if (select.selectedIndex < 0) select.value = 'all';
     }
+  }
+
+  /* ---------- 星號 ---------- */
+  // 作答畫面的標籤不能含英文，否則會洩漏答案
+  function starButton(word, label = '收藏這個字', changed) {
+    const control = button(undefined, () => {
+      if (starred.has(word.en)) starred.delete(word.en); else starred.add(word.en);
+      save();
+      for (const item of document.querySelectorAll('.star')) item.refresh();
+      if (!quiz) fillScopes();
+      changed?.();
+    }, 'star');
+    control.refresh = () => {
+      const on = starred.has(word.en);
+      control.textContent = on ? '★' : '☆';
+      control.setAttribute('aria-pressed', String(on));
+      control.title = on ? '取消星號' : '加星號';
+    };
+    control.setAttribute('aria-label', label);
+    // 不搶走輸入框的游標，手機鍵盤才不會收起
+    control.addEventListener('mousedown', event => event.preventDefault());
+    control.refresh();
+    return control;
   }
 
   /* ---------- 播放 ---------- */
@@ -479,6 +685,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   const tabs = [...document.querySelectorAll('.nav button')];
   function openTab(id) {
     stopSpelling();
+    closeDrill();
     for (const item of tabs) {
       const active = item.getAttribute('aria-controls') === id;
       item.setAttribute('aria-pressed', String(active));
@@ -489,6 +696,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     if (id === 'dictionary') drawDictionary();
     if (id === 'spelling') { if (!spellList.length || spellStale()) buildSpellList(); }
     if (id === 'study') buildCards(true);
+    if (id === 'exam' && !quiz) showTestInfo();
     if (id === 'records') drawRecords();
     window.scrollTo(0, 0);
   }
@@ -502,9 +710,11 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const pos = byId('dict-pos').value;
     const state = byId('dict-state').value;
     const theme = byId('dict-theme').value;
+    const inState = !state || state === 'known' || state === 'unknown' ? null : new Set(scopeWords(state));
     const found = (theme ? sceneOrder : words).filter(word => (!theme || word.theme === theme) && [word.en, word.zh, word.alternate].some(value => normalize(value).includes(query))
+      && (!viewTags.dict.size || [...viewTags.dict].some(tag => tagRules[tag][1](word)))
       && (!pos || word.pos.split('或').includes(pos))
-      && (!state || (state === 'weak' ? isWeak(word) : known.has(word.en) === (state === 'known'))));
+      && (!state || (inState ? inState.has(word) : known.has(word.en) === (state === 'known'))));
     page = Math.min(page, Math.max(0, Math.ceil(found.length / pageSize) - 1));
     const start = page * pageSize;
     const end = Math.min(start + pageSize, found.length);
@@ -528,7 +738,9 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       mark.title = '標記已背好';
       mark.setAttribute('aria-pressed', String(known.has(word.en)));
       cell.append(soundButton(word, `播放 ${word.en}`, true), mark);
-      row.append(make('td', word.number, 'num'), english, make('td', word.pos, 'pos'), make('td', word.zh), cell);
+      const number = make('td', word.number, 'num');
+      number.append(starButton(word, `${word.en} 星號`));
+      row.append(number, english, make('td', word.pos, 'pos'), make('td', word.zh), cell);
       return row;
     }));
     if (!found.length) {
@@ -542,6 +754,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('next-page').disabled = end >= found.length;
   }
   for (const id of ['search', 'dict-theme', 'dict-pos', 'dict-state']) byId(id).addEventListener('input', () => { page = 0; drawDictionary(); });
+  setTags('dict', () => { page = 0; drawDictionary(); });
   function changePage(increment) {
     page += increment;
     drawDictionary();
@@ -558,14 +771,14 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   let spellRound = 1;
   const spellRate = () => spellRound > 1 ? store.player.slow : store.player.rate;
   let builtFor = '';
-  const spellSetting = () => `${byId('spell-scope').value}|${byId('spell-order').value}|${byScene()}`;
+  const spellSetting = () => `${byId('spell-scope').value}|${byId('spell-order').value}|${byScene()}|${[...viewTags.spell]}`;
   const spellStale = () => builtFor !== spellSetting();
 
   function buildSpellList(first) {
     store.player.scope = byId('spell-scope').value;
     store.player.order = byId('spell-order').value;
     save();
-    const pool = scopeWords(store.player.scope);
+    const pool = viewWords('spell', store.player.scope);
     spellList = store.player.order === 'random' ? shuffle(pool) : [...pool];
     spellIndex = first ? Math.max(0, spellList.indexOf(first)) : 0;
     builtFor = spellSetting();
@@ -578,6 +791,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('spell-zh').textContent = has ? word.zh : '這個範圍目前沒有單字。';
     byId('spell-en').textContent = has ? word.en : '';
     byId('spell-letters').replaceChildren(...(has ? [...word.en].map(char => make('span', char === ' ' ? '' : char, char === ' ' ? 'gap' : 'letter')) : []));
+    byId('spell-star').replaceChildren(...(has ? [starButton(word, `${word.en} 星號`)] : []));
     byId('spell-note').textContent = note;
     byId('spell-prev').disabled = !has || spellIndex === 0;
     byId('spell-next').disabled = !has || spellIndex >= spellList.length - 1;
@@ -687,7 +901,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         const finished = settings.auto;
         spelling = false;
         keepAwake(false);
-        if (finished && groupById.has(settings.scope)) { store.heard[settings.scope] = true; save(); }
+        if (finished && groupById.has(settings.scope) && !viewTags.spell.size) { store.heard[settings.scope] = true; save(); }
         drawSpelling(finished ? '這個範圍播完了。' : '');
         return;
       }
@@ -704,12 +918,14 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     if (resume) startSpelling();
   }
   function spellFrom(word) {
+    clearTags('spell');
     byId('spell-scope').value = 'all';
     byId('spell-order').value = 'alpha';
     openTab('spelling');
     buildSpellList(word);
     startSpelling();
   }
+  setTags('spell', () => { stopSpelling(); buildSpellList(); });
   function showPlayerSettings() {
     byId('spell-rate-out').textContent = `${store.player.rate.toFixed(1)} 倍`;
     const { times, rate, slow } = store.player;
@@ -740,6 +956,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     field.autocomplete = 'off';
     field.autocapitalize = 'off';
     field.spellcheck = false;
+    field.setAttribute('autocorrect', 'off');
     field.required = true;
     return field;
   }
@@ -748,7 +965,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   let cardIndex = 0;
   function buildCards(keep = false) {
     const current = cards[cardIndex];
-    cards = scopeWords(byId('card-scope').value);
+    cards = viewWords('card', byId('card-scope').value);
     cardIndex = keep ? Math.max(0, cards.indexOf(current)) : 0;
     drawCard();
   }
@@ -771,9 +988,9 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('card-progress').textContent = `第 ${cardIndex + 1} 筆／共 ${cards.length} 筆`;
     const title = make('h3', spellMode ? word.zh : word.en);
     if (!spellMode) title.lang = 'en';
-    card.replaceChildren(title);
+    card.replaceChildren(starButton(word, spellMode ? undefined : `${word.en} 星號`), title);
     if (!spellMode) {
-      card.append(make('p', word.zh), make('p', word.pos, 'sub'), soundButton(word, '播放發音'));
+      card.append(make('p', word.zh), make('p', word.pos, 'sub'), soundButton(word, '播放發音'), ...noteBox(word));
       return;
     }
     const form = make('form', undefined, 'actions');
@@ -782,36 +999,51 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     response.setAttribute('role', 'status');
     const audio = soundButton(word, '播放發音');
     audio.hidden = true;
+    const more = make('div');
     let recorded = false;
-    const answered = (message, style, correct) => {
+    let hinted = false;
+    if (infoLine(word)) card.append(make('p', infoLine(word), 'info'));
+    const answered = (message, style, correct, blank) => {
       response.textContent = message;
       response.className = `feedback ${style}`;
       audio.hidden = false;
-      if (!recorded) { recorded = true; record(word, correct); }
+      hint.hidden = true;
+      if (!recorded) { recorded = true; record(word, correct, 'spell', blank); }
     };
     form.append(input, submit('核對'));
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!input.value.trim()) return;
-      if (correctSpelling(word, input.value)) {
-        answered(recorded ? '這次對了，可以換下一個。' : '答對。', 'good', true);
+      const typed = input.value.trim();
+      const other = !recorded && !correctSpelling(word, typed) && synonymOf(word, typed);
+      if (other) { response.textContent = synonymText; response.className = 'feedback'; input.select(); return; }
+      if (correctSpelling(word, typed)) {
+        answered(recorded ? '這次對了，可以換下一個。' : hinted ? '拼對了，但看過提示，不算拼對。' : '答對。', 'good', !hinted);
+        more.replaceChildren(...noteBox(word));
         lockCards(false);
       } else {
         answered(`正確拼法是 ${word.en}，請再打一次。`, 'wrong', false);
+        more.replaceChildren(...diffBox(word, typed), ...noteBox(word));
         lockCards(true);
         input.value = '';
         input.focus();
       }
       play(word);
     });
-    card.append(form, button('不會，看答案', () => {
-      answered(`正確拼法是 ${word.en}，請打一次。`, 'wrong', false);
+    const hint = button('提示', () => { hinted = true; hint.hidden = true; more.replaceChildren(hintBox(word)); input.focus(); });
+    const giveUp = button('不會，看答案', () => {
+      answered(`正確拼法是 ${word.en}，請打一次。`, 'wrong', false, true);
+      more.replaceChildren(...noteBox(word));
       lockCards(true);
       input.value = '';
       input.focus();
       play(word);
-    }), response, audio);
+    });
+    const helpers = make('div', undefined, 'actions');
+    helpers.append(hint, giveUp);
+    card.append(form, helpers, response, more, audio);
   }
+  setTags('card', () => buildCards());
   byId('study-mode').addEventListener('change', drawCard);
   byId('card-scope').addEventListener('change', () => buildCards());
   byId('previous-word').addEventListener('click', () => { cardIndex -= 1; drawCard(); });
@@ -837,7 +1069,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const choices = [word];
     for (const other of shuffle(words)) {
       const value = normalize(other[key]);
-      if (seen.has(value) || normalize(other.zh) === normalize(word.zh) || accepted.has(normalize(other.en))) continue;
+      if (seen.has(value) || choices.some(item => sameSense(item, other)) || accepted.has(normalize(other.en))) continue;
       choices.push(other);
       seen.add(value);
       if (choices.length === 4) break;
@@ -849,6 +1081,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   let clock = 0;
   let pick = null;
   let replay = null;
+  let series = null; // 完整模擬考：目前第幾項與各項成績
   const letters = ['A', 'B', 'C', 'D'];
   const setup = byId('exam-setup');
   const content = byId('exam-content');
@@ -856,7 +1089,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   function resetExam() {
     clearInterval(clock);
     stopSpelling();
-    quiz = pick = replay = null;
+    quiz = pick = replay = series = null;
     setup.hidden = false;
     content.hidden = true;
     content.replaceChildren();
@@ -864,8 +1097,10 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     showTestInfo();
     byId('test-mode').focus();
   }
+  const isFull = () => byId('test-mode').value === 'full';
   function plannedCount() {
-    const available = scopeWords(byId('test-scope').value).length;
+    if (isFull()) return 100;
+    const available = viewWords('test', byId('test-scope').value).length;
     const wanted = byId('test-count').value;
     return wanted === 'all' ? available : Math.min(available, Number(wanted));
   }
@@ -874,19 +1109,24 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const mode = modes[byId('test-mode').value];
     const timed = byId('test-timed').checked;
     const seconds = Math.round(count * (mode ? mode.seconds : 7));
-    byId('test-info').textContent = !count ? '這個範圍目前沒有單字。'
+    for (const id of ['test-scope', 'test-count', 'test-timed']) byId(id).disabled = isFull();
+    byId('test-tags').hidden = isFull();
+    byId('test-info').textContent = isFull() ? '測驗一 20 分鐘，測驗二～六各 10 分鐘，每項從全部單字隨機抽 100 題。沒做完 100 題，該項以 0 分計。' : !count ? '這個範圍目前沒有單字。'
       : timed ? `共 ${count} 題，限時約 ${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒。作答時不顯示對錯。`
         : `共 ${count} 題，不限時。每題會立刻顯示對錯，拼錯要重打一次。`;
     byId('test-start').disabled = !count;
   }
   for (const id of ['test-mode', 'test-count', 'test-scope', 'test-timed']) byId(id).addEventListener('change', showTestInfo);
   byId('official').addEventListener('click', () => {
-    if (byId('test-mode').value === 'mixed') byId('test-mode').value = 'en-zh';
+    if (byId('test-mode').value === 'mixed') byId('test-mode').value = 'spell';
+    clearTags('test');
     byId('test-scope').value = 'all';
     byId('test-count').value = '100';
     byId('test-timed').checked = true;
     showTestInfo();
   });
+
+  setTags('test', showTestInfo);
 
   function timeText(ms) {
     const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -914,12 +1154,15 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const { word, mode, options } = question;
     const number = quiz.answers.length + 1;
     const head = make('div', undefined, 'question-head');
-    head.append(make('span', `${mode.test}　${mode.title}`), make('span', `第 ${number}／${quiz.questions.length} 題`));
+    const tools = make('span', undefined, 'tools');
+    head.append(make('span', `${mode.test}　${mode.title}`), tools);
+    tools.append(make('span', `第 ${number}／${quiz.questions.length} 題`));
     if (quiz.deadline) {
       const time = make('span', timeText(quiz.deadline - Date.now()), 'clock');
       time.id = 'clock';
-      head.append(time);
+      tools.append(time);
     }
+    tools.append(starButton(word));
     const progress = make('progress', undefined, 'progress');
     progress.max = quiz.questions.length;
     progress.value = quiz.answers.length;
@@ -933,30 +1176,44 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const actions = make('div', undefined, 'actions');
     const response = make('p', undefined, 'feedback');
     response.setAttribute('role', 'status');
-    const skip = button(quiz.deadline ? '略過' : '不會，看答案', () => answer(false, '未作答'));
-    const quit = button('離開測驗', resetExam);
+    const more = make('div');
+    const skip = button(quiz.deadline ? '略過' : '不會，看答案', () => answer(false, '未作答', true));
+    const quit = button(series ? '停止測驗' : '離開測驗', () => {
+      if (!series) { resetExam(); return; }
+      if (quit.dataset.sure) { drawResult(); return; }
+      quit.dataset.sure = '1';
+      quit.textContent = '確定停止？本項 0 分';
+      quit.classList.add('wrong');
+    });
+    let auto = true;
+    let hinted = false;
+    const hint = button('提示', () => { hinted = true; hint.remove(); more.replaceChildren(hintBox(word)); input.focus(); });
     let input = null;
     let controls = [];
     let state = 'open';
 
     function goNext() { state = 'gone'; advance(); }
-    function answer(correct, text) {
+    function answer(correct, text, blank = false) {
       if (state !== 'open') return;
       stopSpelling();
       state = 'answered';
       pick = null;
       quiz.answers.push({ correct, response: text });
-      record(word, correct);
+      record(word, correct, mode === modes.spell ? 'spell' : 'choice', blank);
       if (quiz.deadline) { goNext(); return; }
       response.textContent = correct ? `答對。${word.en}　${word.zh}` : `正確答案是 ${word.en}　${word.zh}`;
       response.className = `feedback ${correct ? 'good' : 'wrong'}`;
+      const spelled = Boolean(input) && correctSpelling(word, text);
+      hint.remove();
+      more.replaceChildren(...(input && !blank && !spelled ? diffBox(word, text) : []), ...noteBox(word));
+      if (hinted && spelled) response.textContent = `拼對了，但看過提示，不算拼對。${word.en}　${word.zh}`;
       controls.forEach((control, index) => {
         control.disabled = true;
         if (options[index] === word) control.classList.add('right');
         else if (control.dataset.chosen) control.classList.add('miss');
       });
       const next = button(number === quiz.questions.length ? '看結果' : '下一題', goNext, 'primary');
-      if (input && !correct) {
+      if (input && !spelled) {
         state = 'retype';
         input.value = '';
         input.placeholder = '照正確拼法再打一次';
@@ -972,12 +1229,17 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
 
     if (!mode.options) {
       input = spellingField();
-      actions.append(input, submit('送出答案'), skip, quit);
+      actions.append(input, submit('送出答案'), ...(quiz.deadline ? [] : [hint]), skip, quit);
+      if (!quiz.deadline && infoLine(word)) box.append(make('p', infoLine(word), 'info'));
       form.addEventListener('submit', event => {
         event.preventDefault();
         const text = input.value.trim();
         if (!text) return;
-        if (state === 'open') answer(correctSpelling(word, text), text);
+        if (state === 'open') {
+          const correct = correctSpelling(word, text);
+          if (!quiz.deadline && !correct && synonymOf(word, text)) { response.textContent = synonymText; input.select(); return; }
+          answer(correct && !hinted, text);
+        }
         else if (state === 'retype') {
           if (correctSpelling(word, text)) goNext();
           else { response.textContent = `還沒對，正確拼法是 ${word.en}`; input.select(); }
@@ -1011,13 +1273,20 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         box.append(again);
       }
     }
-    form.append(response, actions);
+    // 官方測驗一、二不會自動播音，但可以自己按耳機聽
+    if (quiz.deadline && mode.prompt && mode.options !== 'audio') {
+      auto = false;
+      replay = () => play(word);
+      box.append(button('聽發音（F10）', () => { replay(); (input || heading).focus(); }));
+    }
+    form.append(response, actions, more);
     content.replaceChildren(head, progress, box, form);
     if (input) input.focus(); else heading.focus();
-    if (replay) replay();
+    if (replay && auto) replay();
   }
 
   document.addEventListener('keydown', event => {
+    if (event.key === 'F10' && !byId('exam').hidden && quiz && replay) { event.preventDefault(); replay(); return; }
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (event.target.matches?.('input, select, textarea') || byId('clear-dialog').open) return;
     if (!byId('exam').hidden && quiz) {
@@ -1037,12 +1306,17 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const total = quiz.questions.length;
     const unanswered = total - quiz.answers.length;
     const mistakes = quiz.answers.map((item, index) => ({ ...item, question: quiz.questions[index] })).filter(item => !item.correct);
-    const correct = quiz.answers.length - mistakes.length;
+    const right = quiz.answers.length - mistakes.length;
+    // 官方 Demo：答對加答錯不等於總題數，該項就是 0 分
+    const correct = quiz.official && unanswered ? 0 : right;
+    if (series) series.scores.push(correct);
+    const spent = (Math.min(Date.now(), quiz.deadline || Infinity) - quiz.started) / 1000;
     const summary = make('div', undefined, 'question');
-    const result = make('h3', unanswered ? '時間到' : '測驗結果');
+    const result = make('h3', !unanswered ? '測驗結果' : quiz.deadline > Date.now() ? '已停止測驗' : '時間到');
     result.tabIndex = -1;
-    summary.append(result, make('p', `答對 ${correct}／${total} 題`, 'score'));
-    if (unanswered) summary.append(make('p', `有 ${unanswered} 題來不及作答，計為未得分。`));
+    summary.append(result, make('p', quiz.official ? `${correct} 分` : `答對 ${correct}／${total} 題`, 'score'));
+    if (unanswered) summary.append(make('p', quiz.official ? `答對 ${right} 題，但有 ${unanswered} 題沒作答。正式規則是沒做完 100 題就以 0 分計，不會的字也要隨便打幾個字母送出，把題目做完。` : `有 ${unanswered} 題來不及作答，計為未得分。`));
+    if (quiz.answers.length) summary.append(make('p', `平均每題 ${(spent / quiz.answers.length).toFixed(1)} 秒${quiz.type === 'spell' ? '，考試平均每題有 12 秒' : ''}。`, 'sub'));
     if (quiz.official) {
       const saved = store.tests[quiz.type] || { best: 0 };
       store.tests[quiz.type] = { best: Math.max(saved.best, correct), last: correct };
@@ -1064,7 +1338,11 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         const row = make('li');
         row.append(make('strong', word.en), make('div', word.zh), make('div', `你的答案為 ${mistake.response}`, 'sub'));
         if (mistake.question.mode === modes.spell && word.alternate) row.append(make('div', `拼寫替代答案為 ${word.alternate.split(',').join('、')}`, 'sub'));
-        row.append(soundButton(word, '播放發音'));
+        if (mistake.question.mode === modes.spell && mistake.response !== '未作答') row.append(...diffBox(word, mistake.response));
+        row.append(...noteBox(word));
+        const tools = make('div', undefined, 'actions');
+        tools.append(soundButton(word, '播放發音'), starButton(word, `${word.en} 星號`));
+        row.append(tools);
         review.append(row);
       }
       summary.append(make('h3', '錯題複習'), review);
@@ -1073,30 +1351,67 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     if (quiz.group && !unanswered) {
       const group = quiz.group;
       actions.append(button('回今日練習', () => { resetExam(); todayGroup = group; openTab('today'); }, 'primary'), button('再做一回', resetExam));
+    } else if (series) {
+      const last = series.scores.length === Object.keys(modes).length;
+      actions.append(button(last ? '看總成績' : `下一測驗：${Object.values(modes)[series.scores.length].title}`, last ? drawTotal : startExam, 'primary'));
+      if (!last) actions.append(button('結束模擬考', drawTotal));
+      actions.style.marginBottom = '18px';
     } else actions.append(button('再做一回', resetExam, 'primary'));
-    if (mistakes.length) actions.append(button('拼讀所有錯題', () => { resetExam(); openSpellScope('weak'); }));
-    summary.append(actions);
+    if (mistakes.length && !series) actions.append(button('拼讀所有錯題', () => { resetExam(); openSpellScope('weak'); }));
+    if (series) summary.querySelector('.score').after(actions); else summary.append(actions);
     content.replaceChildren(summary);
     result.focus();
+    window.scrollTo(0, 0);
+  }
+  function drawTotal() {
+    const scores = Object.values(modes).map((mode, index) => [mode, series.scores[index]]);
+    const five = scores.slice(1).map(([, score]) => score || 0);
+    const sum = five.reduce((all, score) => all + score, 0);
+    const spell = scores[0][1] || 0;
+    const pass = sum >= 350 && five.every(score => score >= 70);
+    const box = make('div', undefined, 'question');
+    const actions = make('div', undefined, 'actions');
+    actions.style.marginTop = '16px';
+    const title = make('h3', '總成績');
+    title.tabIndex = -1;
+    const list = make('ul', undefined, 'review');
+    list.append(...scores.map(([mode, score], index) => {
+      const row = make('li', undefined, 'word-row');
+      const goal = index ? 70 : 40;
+      row.append(make('span', `${mode.test}　${mode.title}`, 'what'), make('strong', score === undefined ? '沒有考' : `${score} 分`, score >= goal ? 'good' : 'wrong'));
+      return row;
+    }));
+    actions.append(button('再考一次', resetExam, 'primary'), button('練拼寫錯題', () => { resetExam(); openTest('spellweak', 'spell', true); }));
+    box.append(title, make('p', `${sum + spell}／600 分`, 'score'), list,
+      make('p', pass ? '測驗二～六達到合格標準（每項 70 分、合計 350 分）。' : `測驗二～六還沒合格：合計 ${sum}／500 分，要 350 分以上且每項都要 70 分。`, pass ? 'good' : 'wrong'),
+      make('p', spell >= 40 ? `拼寫 ${spell} 分，達到加註 Spelling 的 40 分。` : `拼寫 ${spell} 分，加註 Spelling 要 40 分。`, spell >= 40 ? 'good' : 'wrong'),
+      make('p', pass && sum >= 440 && spell >= 60 ? '已達 B1 目標（合計 440 分、拼寫 60 分）。' : 'B1 目標是測驗二～六合計 440 分、拼寫 60 分。', 'sub'), actions);
+    content.replaceChildren(box);
+    quiz = series = null;
+    title.focus();
+    window.scrollTo(0, 0);
   }
 
   function startExam() {
-    const type = byId('test-mode').value;
-    const scope = byId('test-scope').value;
+    if (isFull()) series ||= { scores: [] };
+    const type = series ? Object.keys(modes)[series.scores.length] : byId('test-mode').value;
+    const scope = series ? 'all' : byId('test-scope').value;
     const count = plannedCount();
     if (!count) return;
-    const timed = byId('test-timed').checked;
+    const timed = Boolean(series) || byId('test-timed').checked;
     const pool = shuffle(Object.keys(modes));
-    const questions = shuffle(scopeWords(scope)).slice(0, count).map((word, index) => {
+    const source = series ? words : viewWords('test', scope);
+    const picked = !series && viewTags.test.size > 0;
+    const questions = shuffle(source).slice(0, count).map((word, index) => {
       const mode = modes[type === 'mixed' ? pool[index % pool.length] : type];
       return { word, mode, options: mode.options ? choiceWords(word, mode) : [] };
     });
     const limit = questions.reduce((sum, item) => sum + item.mode.seconds, 0) * 1000;
     quiz = {
-      type, questions, answers: [],
+      type, questions, answers: [], started: Date.now(),
       deadline: timed ? Date.now() + limit : 0,
-      official: timed && scope === 'all' && count === 100 && type !== 'mixed',
-      group: groupById.has(scope) && type !== 'mixed' && count === scopeWords(scope).length ? scope : '',
+      official: timed && !picked && scope === 'all' && count === 100 && type !== 'mixed',
+      group: !picked && groupById.has(scope) && type !== 'mixed' && count === scopeWords(scope).length ? scope : '',
     };
     setup.hidden = true;
     content.hidden = false;
@@ -1113,13 +1428,15 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   /* ---------- 學習紀錄 ---------- */
   function openSpellScope(scope) {
     fillScopes();
+    clearTags('spell');
     byId('spell-scope').value = scope;
     openTab('spelling');
     buildSpellList();
   }
   function openTest(scope, type, start = false) {
-    if (quiz) resetExam();
+    if (quiz || !content.hidden) resetExam();
     fillScopes();
+    clearTags('test');
     byId('test-scope').value = scope;
     byId('test-mode').value = type;
     byId('test-count').value = 'all';
@@ -1137,7 +1454,8 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('save-warning').hidden = canSave;
     byId('totals').replaceChildren(...[
       ['已測過', `${items.length}／${words.length}`], ['整體答對率', total ? `${Math.round(right / total * 100)}%` : '–'],
-      ['目前錯題', weak.length], ['已背好', known.size],
+      ['目前錯題', weak.length], ['已背好', known.size], ['星號', starred.size],
+      ...['A', 'B', 'C'].map(level => [`拼寫 ${level} 級`, levelWords(level).length]), ['拼寫未分類', levelWords('').length], ['平均拼對秒數', averageSeconds() || '–'],
     ].map(([label, value]) => { const box = make('div'); box.append(make('strong', value), make('span', label)); return box; }));
 
     byId('target-rows').replaceChildren(...['spell', 'en-zh', 'hear-zh', 'hear-en', 'zh-hear', 'en-hear'].map(type => {
@@ -1172,24 +1490,460 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     }));
 
     byId('weak-actions').hidden = !weak.length;
+    byId('weak-test').disabled = !words.some(isSpellWeak);
     byId('weak-list').replaceChildren(...(weak.length ? weak.map(word => {
       const row = make('li');
-      row.append(make('strong', word.en), make('div', `${word.zh}　錯 ${store.words[word.en].wrong} 次`));
+      const item = store.words[word.en];
+      const missed = spellOf(word).wrong;
+      row.append(make('strong', word.en), make('div', `${word.zh}　拼寫錯 ${missed} 次，選擇或舊紀錄錯 ${item.wrong - missed} 次`));
       return row;
     }) : [make('li', '目前沒有錯題。')]));
   }
   byId('weak-spell').addEventListener('click', () => openSpellScope('weak'));
-  byId('weak-test').addEventListener('click', () => openTest('weak', 'spell'));
+  byId('weak-test').addEventListener('click', () => openTest('spellweak', 'spell'));
   byId('clear-records').addEventListener('click', () => byId('clear-dialog').showModal());
   byId('clear-no').addEventListener('click', () => byId('clear-dialog').close());
   byId('clear-yes').addEventListener('click', () => {
     store.words = {}; store.groups = {}; store.tests = {}; store.heard = {}; store.done = {};
+    store.sort = null; store.smart = null;
     todayGroup = '';
     save();
     byId('clear-dialog').close();
     fillScopes();
     drawRecords();
   });
+
+  /* ---------- 快速分類、智慧練習、星號清單 ---------- */
+  const sortSeconds = 12;
+  const dailyWords = 50;
+  const retryGap = 10;
+  const learnGap = 5;
+  const restEvery = 50;
+  let drillClock = 0;
+  let sorting = false;
+  function showDrill(...items) {
+    byId('today-home').hidden = true;
+    byId('drill').hidden = false;
+    byId('drill').replaceChildren(...items);
+  }
+  function closeDrill() {
+    clearInterval(drillClock);
+    sorting = false;
+    byId('today-home').hidden = false;
+    byId('drill').hidden = true;
+    byId('drill').replaceChildren();
+  }
+  function leaveDrill() {
+    openTab('today');
+    byId('today-title').focus();
+  }
+  // 作答畫面只建立一次、逐題換內容：輸入框一直留著，手機鍵盤不會每題收合
+  let view = null;
+  function drillView() {
+    if (view?.root.isConnected) return view;
+    const root = make('div');
+    const head = make('div', undefined, 'question-head');
+    const bar = make('progress', undefined, 'progress');
+    bar.setAttribute('aria-label', '已完成題數');
+    const box = make('div', undefined, 'question');
+    const prompt = make('h3', undefined, 'prompt');
+    const info = make('p', undefined, 'info');
+    const learn = make('p', undefined, 'learn');
+    learn.lang = 'en';
+    box.append(prompt, info, learn);
+    const form = make('form');
+    const actions = make('div', undefined, 'actions');
+    const input = spellingField();
+    input.required = false;
+    const main = submit('送出');
+    const aux = button('不會', () => view.act.aux());
+    const hint = button('提示', () => view.act.hint());
+    const leave = button('離開', leaveDrill);
+    for (const control of [main, aux, hint]) control.addEventListener('mousedown', event => event.preventDefault());
+    const response = make('p', undefined, 'feedback');
+    response.setAttribute('role', 'status');
+    const more = make('div');
+    actions.append(input, main, hint, aux, leave);
+    form.append(actions, response, more);
+    form.addEventListener('submit', event => { event.preventDefault(); view.act.submit(input.value.trim()); });
+    root.append(head, bar, box, form);
+    showDrill(root);
+    view = { root, head, bar, prompt, info, learn, input, main, aux, hint, response, more, act: {} };
+    return view;
+  }
+  function setDrill({ title, count, word, value, max, clock, act, main = '核對' }) {
+    const ui = drillView();
+    const tools = make('span', undefined, 'tools');
+    tools.append(make('span', count), ...(clock ? [clock] : []), starButton(word));
+    ui.head.replaceChildren(make('span', title), tools);
+    ui.bar.max = Math.max(1, max);
+    ui.bar.value = value;
+    ui.prompt.textContent = word.zh;
+    ui.info.textContent = infoLine(word);
+    ui.info.hidden = !ui.info.textContent;
+    ui.learn.hidden = true;
+    ui.input.value = '';
+    ui.input.placeholder = '輸入英文';
+    ui.main.textContent = main;
+    ui.aux.textContent = '不會';
+    ui.aux.hidden = ui.hint.hidden = false;
+    ui.response.textContent = '';
+    ui.response.className = 'feedback';
+    ui.more.replaceChildren();
+    ui.act = { submit() {}, aux() {}, hint() {}, ...act };
+    if (document.activeElement !== ui.input) ui.input.focus();
+    return ui;
+  }
+  function drillEnd(title, ...items) {
+    const heading = make('h2', title);
+    heading.tabIndex = -1;
+    showDrill(heading, ...items);
+    heading.focus();
+    window.scrollTo(0, 0);
+  }
+  function wordRow(word, changed) {
+    const row = make('li', undefined, 'word-row');
+    const what = make('div', undefined, 'what');
+    const english = make('strong', word.en);
+    english.lang = 'en';
+    what.append(english, make('div', word.zh));
+    row.append(what, soundButton(word, `播放 ${word.en}`, true), starButton(word, `${word.en} 星號`, changed));
+    return row;
+  }
+
+  // 快速分類：每答一題就存檔，離開後從同一題重新計時
+  function startSort(again) {
+    if (again || !store.sort?.queue.length) store.sort = { queue: shuffle(words).map(word => word.en), total: words.length, finished: store.sort?.finished || '' };
+    save();
+    sorting = true;
+    drawSort();
+  }
+  function drawSort(last) {
+    clearInterval(drillClock);
+    const state = store.sort;
+    state.queue = state.queue.filter(en => byEnglish.has(en));
+    if (!state.queue.length) { finishSort(); return; }
+    const word = byEnglish.get(state.queue[0]);
+    const done = state.total - state.queue.length;
+    const shown = Date.now();
+    let deadline = shown + sortSeconds * 1000;
+    const time = make('span', timeText(sortSeconds * 1000), 'clock');
+    let open = true;
+    const answer = text => {
+      if (!open) return;
+      const correct = Boolean(text) && correctSpelling(word, text);
+      if (!correct && synonymOf(word, text)) {
+        ui.response.textContent = synonymText;
+        ui.response.className = 'feedback';
+        ui.input.value = '';
+        deadline = Date.now() + sortSeconds * 1000;
+        return;
+      }
+      open = false;
+      state.queue.shift();
+      if (!state.queue.length) state.finished = dayKey();
+      record(word, correct, 'spell', !text, true, Date.now() - shown);
+      const note = { text: correct ? `上一題拼對：${word.en}` : `上一題「${word.zh}」是 ${word.en}`, tone: correct ? 'good' : 'wrong' };
+      if (state.queue.length && (done + 1) % restEvery === 0) restSort(note); else drawSort(note);
+    };
+    const ui = setDrill({
+      title: '快速分類', count: `第 ${done + 1}／${state.total} 題`, word, value: done, max: state.total, clock: time, main: '送出',
+      act: {
+        // 連按 Enter 不會把下一題誤判成空白
+        submit: text => { if (text || Date.now() - shown > 600) answer(text); },
+        aux: () => answer(''),
+      },
+    });
+    ui.hint.hidden = true;
+    ui.response.textContent = last?.text || '';
+    ui.response.className = `feedback ${last?.tone || ''}`;
+    drillClock = setInterval(() => {
+      const left = deadline - Date.now();
+      time.textContent = timeText(left);
+      time.classList.toggle('wrong', left < 4000);
+      if (left <= 0) answer(ui.input.value.trim());
+    }, 200);
+  }
+  // 每 50 題停一下，可以先去練已經分好的字
+  function restSort(note) {
+    clearInterval(drillClock);
+    sorting = false;
+    const left = store.sort.queue.length;
+    const actions = make('div', undefined, 'actions');
+    actions.style.marginTop = '16px';
+    actions.append(button(`繼續分類（剩 ${left} 字）`, () => startSort(), 'primary'), button('先練已分好的字', () => { replan(); startSmart(); }), button('回今日練習', leaveDrill));
+    drillEnd(`已分好 ${store.sort.total - left} 字`, make('p', note.text, note.tone),
+      make('p', `目前 A ${levelWords('A').length} 字、B ${levelWords('B').length} 字、C ${levelWords('C').length} 字。進度已存好，下次可以接著分。`), actions);
+  }
+  function finishSort() {
+    clearInterval(drillClock);
+    sorting = false;
+    replan();
+    const totals = make('div', undefined, 'totals');
+    const actions = make('div', undefined, 'actions');
+    for (const [level, text] of [['A', '拼對'], ['B', '拼錯'], ['C', '不會或沒作答']]) {
+      const count = levelWords(level).length;
+      const box = make('div');
+      box.append(make('strong', `${count} 字`), make('span', `${level}　${text}`));
+      totals.append(box);
+      if (level === 'A') continue;
+      const go = button(`練 ${level}（${count}）`, () => openTest(`lv${level}`, 'spell', true));
+      go.disabled = !count;
+      actions.append(go);
+    }
+    actions.prepend(button('開始智慧練習', startSmart, 'primary'));
+    actions.append(button('回今日練習', leaveDrill));
+    drillEnd('分類完成', totals, actions);
+  }
+  // 切到別的 App 或鎖螢幕時暫停分類，不讓時間白白走完
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sorting) { closeDrill(); drawToday(); } });
+
+  // 智慧練習：到期的字 → B → C → 未分類
+  const isDue = sp => sp.due ? sp.due <= dayKey() : sp.weak;
+  function examPhase() {
+    if (!store.examDate) return { mode: 'none' };
+    const left = Math.round((new Date(`${store.examDate}T12:00`) - new Date(`${dayKey()}T12:00`)) / 864e5);
+    return { left, mode: left < 0 ? 'past' : left < 3 ? 'final' : 'learn' };
+  }
+  function quotaFor(count) {
+    const { mode, left } = examPhase();
+    if (mode === 'learn') return Math.ceil(count / (left - 2));
+    if (mode === 'final') return Math.ceil(count / Math.max(1, left));
+    return dailyWords;
+  }
+  // 還沒開始練的字；最後 2 天有 B、C 時不再加入未分類的字
+  function freshWords(taken) {
+    const today = dayKey();
+    const pick = level => shuffle(words.filter(word => {
+      const sp = spellOf(word);
+      return sp.level === level && !sp.days && sp.day !== today && !isDue(sp) && !taken.has(word.en);
+    }));
+    const main = [...pick('B'), ...pick('C')];
+    return main.length && examPhase().mode === 'final' ? main : [...main, ...pick('')];
+  }
+  // 總複習：拼得慢的先出現，再來是最久沒練的
+  const isSlow = word => spellOf(word).ms > sortSeconds * 1000;
+  function reviewWords(taken) {
+    const { mode, left } = examPhase();
+    const list = words.filter(word => spellOf(word).level === 'A' && spellOf(word).day !== dayKey() && !taken.has(word.en))
+      .sort((a, b) => isSlow(b) - isSlow(a) || spellOf(a).last - spellOf(b).last);
+    return shuffle(list.slice(0, mode === 'final' ? Math.ceil(list.length / Math.max(1, left)) : dailyWords));
+  }
+  function replan() {
+    const today = dayKey();
+    const old = store.smart?.day === today ? store.smart : { done: [], due: [], retry: [], missed: [], learned: [], touched: false };
+    const taken = new Set([...old.done, ...old.retry]);
+    const due = shuffle(words.filter(word => isDue(spellOf(word)) && !taken.has(word.en))).map(word => word.en);
+    const allDue = [...old.due.filter(en => taken.has(en)), ...due];
+    due.forEach(en => taken.add(en));
+    const counted = new Set(allDue);
+    const used = [...old.done, ...old.retry].filter(en => !counted.has(en)).length;
+    const pool = freshWords(taken);
+    const fresh = pool.slice(0, Math.max(0, quotaFor(pool.length + used) - used));
+    if (!pool.length && !old.touched && examPhase().mode === 'final') fresh.push(...reviewWords(taken));
+    store.smart = { ...old, day: today, due: allDue, queue: [...old.retry, ...due, ...fresh.map(word => word.en)] };
+    save();
+  }
+  function ensureSmart() {
+    if (store.smart?.day !== dayKey() || !store.smart.touched) replan();
+    return store.smart;
+  }
+  function extraWords() {
+    const taken = new Set([...store.smart.done, ...store.smart.queue]);
+    const pool = freshWords(taken);
+    if (pool.length) return { label: '多練一批', list: pool.slice(0, quotaFor(pool.length)) };
+    return { label: '複習 A 級', list: reviewWords(taken) };
+  }
+  function extraButton(tone) {
+    const { label, list } = extraWords();
+    if (!list.length) return [];
+    return [button(`${label}（${list.length} 字）`, () => {
+      store.smart.queue.push(...list.map(word => word.en));
+      store.smart.touched = true;
+      save();
+      drawSmart();
+    }, tone)];
+  }
+  function startSmart() { ensureSmart(); drawSmart(); }
+  function drawSmart() {
+    stopSpelling();
+    clearInterval(drillClock);
+    const state = ensureSmart();
+    state.queue = state.queue.filter(en => byEnglish.has(en));
+    if (!state.queue.length) { finishSmart(); return; }
+    const word = byEnglish.get(state.queue[0]);
+    const total = state.done.length + state.queue.length;
+    const level = spellOf(word).level;
+    const seen = state.learned?.includes(word.en);
+    const retry = state.retry.includes(word.en);
+    const due = state.due.includes(word.en);
+    const base = { count: `今日 ${state.done.length}／${total}`, word, value: state.done.length, max: total };
+    // C 級是不會的字：先看著學，蓋起來拼得出來，再排到幾題後正式考
+    if (level === 'C' && !seen && !retry && !due) { learnWord(word, state, base); return; }
+    const shown = Date.now();
+    let phase = 'open';
+    let hinted = false;
+    const answer = (text, correct) => {
+      const passed = correct && !hinted;
+      const ms = Date.now() - shown;
+      state.touched = true;
+      state.queue.shift();
+      state.retry = state.retry.filter(en => en !== word.en);
+      if (passed) state.done.push(word.en);
+      else {
+        state.queue.splice(Math.min(retryGap, state.queue.length), 0, word.en);
+        state.retry.push(word.en);
+        if (!state.missed.includes(word.en)) state.missed.push(word.en);
+      }
+      record(word, passed, 'spell', !text, false, ms);
+      ui.response.className = `feedback ${correct ? 'good' : 'wrong'}`;
+      ui.response.textContent = passed ? `答對。${word.en}${ms > sortSeconds * 1000 ? `　花了 ${Math.round(ms / 1000)} 秒，考試平均每題 12 秒。` : `　${(ms / 1000).toFixed(1)} 秒`}`
+        : correct ? '拼對了，但看過提示，稍後會再考一次。' : `正確拼法是 ${word.en}，請再打一次。稍後會再考這個字。`;
+      ui.more.replaceChildren(...(text && !correct ? diffBox(word, text) : []), ...noteBox(word));
+      ui.hint.hidden = true;
+      if (correct) {
+        phase = 'done';
+        ui.aux.hidden = true;
+        ui.main.textContent = state.queue.length ? '下一題' : '看結果';
+      } else {
+        phase = 'retype';
+        ui.input.value = '';
+        ui.input.placeholder = '照正確拼法再打一次';
+        ui.aux.textContent = '跳過重打';
+      }
+      play(word);
+    };
+    const ui = setDrill({
+      ...base,
+      title: retry ? '剛才沒拼對，再拼一次' : seen ? '剛學過，正式拼一次' : due ? '到期複習' : level ? `${level} 級` : '未分類',
+      act: {
+        submit: text => {
+          if (phase === 'done') { drawSmart(); return; }
+          if (!text) return;
+          const correct = correctSpelling(word, text);
+          if (phase === 'open') {
+            if (!correct && synonymOf(word, text)) { ui.response.textContent = synonymText; ui.input.select(); } else answer(text, correct);
+          } else if (correct) drawSmart();
+          else { ui.response.textContent = `還沒對，正確拼法是 ${word.en}`; ui.input.select(); }
+        },
+        aux: () => { if (phase === 'open') answer('', false); else drawSmart(); },
+        hint: () => { hinted = true; ui.hint.hidden = true; ui.more.replaceChildren(hintBox(word)); },
+      },
+    });
+  }
+  function learnWord(word, state, base) {
+    let phase = 'look';
+    const look = () => {
+      phase = 'look';
+      ui.learn.hidden = false;
+      ui.learn.textContent = word.en;
+      ui.more.replaceChildren(...noteBox(word));
+      ui.response.textContent = '先看一遍、跟著唸，記住後按「蓋起來拼」。';
+      ui.response.className = 'feedback';
+      ui.input.value = '';
+      ui.input.placeholder = '可以先照著打一次';
+      ui.main.textContent = '蓋起來拼';
+      ui.aux.hidden = true;
+      play(word);
+    };
+    const cover = () => {
+      stopSpelling();
+      phase = 'cover';
+      ui.learn.hidden = true;
+      ui.more.replaceChildren();
+      ui.response.textContent = '';
+      ui.input.value = '';
+      ui.input.placeholder = '不看答案，拼一次';
+      ui.main.textContent = '核對';
+      ui.aux.textContent = '再看一次';
+      ui.aux.hidden = false;
+    };
+    const ui = setDrill({
+      ...base,
+      title: '先學新字',
+      act: {
+        submit: text => {
+          if (phase === 'look') { cover(); return; }
+          if (!text) return;
+          if (!correctSpelling(word, text)) {
+            look();
+            ui.response.textContent = '還沒拼對，再看一次，記住後蓋起來拼。';
+            ui.response.className = 'feedback wrong';
+            ui.more.prepend(...diffBox(word, text));
+            return;
+          }
+          state.touched = true;
+          state.learned = [...(state.learned || []), word.en];
+          state.queue.shift();
+          state.queue.splice(Math.min(learnGap, state.queue.length), 0, word.en);
+          save();
+          drawSmart();
+        },
+        aux: look,
+      },
+    });
+    ui.hint.hidden = true;
+    look();
+  }
+  function finishSmart() {
+    const { done, missed } = store.smart;
+    const actions = make('div', undefined, 'actions');
+    actions.append(button('回今日練習', leaveDrill, 'primary'), ...extraButton());
+    const items = [make('p', done.length ? `今天練完 ${done.length} 字，還有 ${words.length - levelWords('A').length} 字未達 A 級。` : '今天沒有排定的字。')];
+    if (missed.length) {
+      const list = make('ul', undefined, 'review');
+      list.append(...missed.map(en => byEnglish.get(en)).filter(Boolean).map(word => wordRow(word)));
+      items.push(make('h3', `今天拼錯過的字（${missed.length}），明天會再考`, 'part-title'), list);
+    }
+    drillEnd('今日智慧練習完成', ...items, actions);
+  }
+
+  function drawStars() {
+    const list = scopeWords('star');
+    const count = make('p', '', 'sub');
+    const go = button('開始拼寫', () => openTest('star', 'spell', true), 'primary');
+    const refresh = () => { count.textContent = `共 ${starred.size} 字`; go.disabled = !starred.size; };
+    const rows = make('ul', undefined, 'review');
+    rows.append(...(list.length ? list.map(word => wordRow(word, refresh)) : [make('li', '還沒有星號。在單字旁按 ☆ 就會收進這裡。')]));
+    const actions = make('div', undefined, 'actions');
+    actions.append(go, button('回今日練習', leaveDrill));
+    actions.style.marginTop = '14px';
+    refresh();
+    drillEnd('我的星號', count, actions, rows);
+  }
+
+  function averageSeconds() {
+    const times = words.map(word => spellOf(word).ms).filter(Boolean);
+    return times.length ? (times.reduce((sum, ms) => sum + ms, 0) / times.length / 1000).toFixed(1) : '';
+  }
+  function drawSmartBox() {
+    const state = ensureSmart();
+    const sort = store.sort;
+    const total = state.done.length + state.queue.length;
+    const { mode, left } = examPhase();
+    const started = Boolean(state.touched);
+    byId('star-open').textContent = `我的星號（${starred.size}）`;
+    byId('smart-status').textContent = !sort?.finished && !started ? `先做快速分類，才知道哪些字要練。每題 ${sortSeconds} 秒，可隨時離開再繼續。`
+      : !total ? '今天沒有排定的字。'
+        : `今日進度 ${state.done.length}／${total} 字${state.retry.length ? `，${state.retry.length} 字要再拼對一次` : ''}${state.queue.length ? `，約 ${Math.max(1, Math.ceil(state.queue.length / 4))} 分鐘` : '，今天完成了'}`;
+    byId('smart-bar').max = Math.max(1, total);
+    byId('smart-bar').value = state.done.length;
+    const counts = ['A', 'B', 'C', ''].map(level => levelWords(level).length);
+    byId('smart-left').textContent = `預估剩餘 ${words.length - counts[0]} 字（A ${counts[0]}、B ${counts[1]}、C ${counts[2]}、未分類 ${counts[3]}）${averageSeconds() ? `，平均 ${averageSeconds()} 秒拼出一個字` : ''}`;
+    const practice = tone => state.queue.length
+      ? [button(!sort?.finished && !started ? `略過，直接練（${total} 字）` : started ? '繼續練習' : '開始練習', startSmart, tone)] : extraButton(tone);
+    const pending = sort?.queue.length;
+    const sortLabel = pending ? `繼續分類（剩 ${pending} 字）` : sort?.finished ? '重新分類' : '開始快速分類';
+    byId('smart-actions').replaceChildren(...(sort?.finished
+      ? [...practice('primary'), button(sortLabel, () => startSort())]
+      : [button(sortLabel, () => startSort(), 'primary'), ...practice()]));
+    byId('exam-note').textContent = mode === 'none' ? `沒設日期，每天練 ${dailyWords} 字，另加到期的字。`
+      : mode === 'past' ? `考試日期已過，改為每天 ${dailyWords} 字。`
+        : mode === 'learn' ? `距離考試 ${left} 天，今天新練 ${state.queue.length + state.done.length - state.due.length} 字，另有到期 ${state.due.length} 字。最後 2 天總複習。`
+          : `${left ? `距離考試 ${left} 天` : '今天考試'}，先練 B、C 和錯字，練完再總複習 A 級。`;
+  }
+  byId('star-open').addEventListener('click', drawStars);
+  byId('exam-date').addEventListener('change', event => { store.examDate = event.target.value; replan(); drawSmartBox(); });
 
   /* ---------- 今日練習 ---------- */
   function openSpellAndPlay(scope) { openSpellScope(scope); startSpelling(); }
@@ -1214,11 +1968,13 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const choice = store.groups[`${id}:choice`];
     const spell = store.groups[`${id}:spell`];
     const weak = words.filter(isWeak).length;
+    const spellWeak = words.filter(isSpellWeak).length;
+    drawSmartBox();
     const steps = [
       ['聽拼讀', '跟著唸，先正常再放慢', Boolean(store.heard[id]), () => openSpellAndPlay(id)],
       ['選中文', `答對 80% 達標${percent(choice)}`, choice >= choiceGoal, () => openTest(id, 'en-zh', true)],
       ['拼英文', `答對 60% 達標${percent(spell)}`, spell >= spellGoal, () => openTest(id, 'spell', true)],
-      ['複習錯題', weak ? `目前 ${weak} 個，連續答對 2 次就移出` : '目前沒有錯題', !weak, () => openTest('weak', 'spell', true)],
+      ['複習錯題', weak ? `目前 ${weak} 個，其中拼寫 ${spellWeak} 個，連續答對 2 次就移出` : '目前沒有錯題', !weak, () => spellWeak ? openTest('spellweak', 'spell', true) : openTest('weak', 'en-zh', true)],
     ];
     const current = steps.findIndex(step => !step[2]);
     byId('today-steps').replaceChildren(...steps.map(([name, detail, done, action], index) => {
@@ -1258,6 +2014,7 @@ __APP_JS__
   byId('spell-read-letters').checked = store.player.letters;
   byId('spell-auto').checked = store.player.auto;
   byId('spell-order').value = store.player.order;
+  byId('exam-date').value = store.examDate;
   byId('group-by').value = byScene() ? 'scene' : 'alpha';
   byId('group-by-box').hidden = byId('dict-theme').hidden = !hasScenes;
   byId('dict-theme').append(...themeNames.map((theme, index) => { const option = make('option', `${index + 1} ${theme}`); option.value = theme; return option; }));
