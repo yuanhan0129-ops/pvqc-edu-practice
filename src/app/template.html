@@ -369,8 +369,8 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   'use strict';
   const byId = (id) => document.getElementById(id);
   const words = JSON.parse(byId('words-data').textContent);
-  const clips = JSON.parse(byId('audio-data').textContent);
-  const spellAudio = JSON.parse(byId('spell-data').textContent);
+  let clips = JSON.parse(byId('audio-data').textContent);
+  let spellAudio = JSON.parse(byId('spell-data').textContent);
   const extra = JSON.parse(byId('extra-data').textContent);
   const byEnglish = new Map(words.map(word => [word.en, word]));
   const speakerIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
@@ -650,6 +650,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   }
   const bytesOf = data => Uint8Array.from(atob(data), char => char.charCodeAt(0));
   function playClip(data, rate = 1, source) {
+    if (!data && !source) { byId('audio-alert').textContent = '語音還在下載，請稍後再按一次。'; return Promise.resolve(false); }
     return new Promise(resolve => {
       const own = source ? '' : URL.createObjectURL(new Blob([bytesOf(data)], { type: 'audio/mpeg' }));
       const done = value => { if (own) URL.revokeObjectURL(own); if (settle === done) settle = null; resolve(value); };
@@ -1398,6 +1399,12 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const scope = series ? 'all' : byId('test-scope').value;
     const count = plannedCount();
     if (!count) return;
+    const needsAudio = item => !item.prompt || item.options === 'audio';
+    if (!clips.length && (type === 'mixed' || isFull() || needsAudio(modes[type]))) {
+      series = null;
+      byId('test-info').textContent = '這個測驗要用到語音，語音還在下載，請稍後再開始。';
+      return;
+    }
     const timed = Boolean(series) || byId('test-timed').checked;
     const pool = shuffle(Object.keys(modes));
     const source = series ? words : viewWords('test', scope);

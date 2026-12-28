@@ -234,6 +234,7 @@
     #drill form .actions .btn { flex:1; min-height:48px; padding-inline:6px; }
   }
   .swap { margin-left:auto; text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center; }
+  #audio-alert:not(:empty) { position:fixed; z-index:6; inset:auto 14px calc(76px + env(safe-area-inset-bottom)); width:auto; height:auto; margin:0 auto; max-width:420px; padding:10px 14px; clip-path:none; white-space:normal; border-radius:10px; background:var(--fill); color:#fff; text-align:center; }
 
   .hero .wrap { padding-bottom:32px; }
   .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; max-width:760px; margin:0 auto; }
@@ -287,7 +288,7 @@
     state.textContent = '正在存入離線資料，請先不要關閉。';
     saveOffline(root, pages).then(() => { state.textContent = saved; }, () => { state.textContent = '離線資料沒有存成功，請連上網路後重新開啟。'; });
   }
-  showOffline('./', ['./', 'edu/', 'ai/'], '兩類都已可離線使用。');
+  showOffline('./', ['./', 'edu/', 'ai/'], '兩類都可離線開啟。語音要連網時各打開一次，下載完才會存入。');
   </script>
 </body>
 </html>

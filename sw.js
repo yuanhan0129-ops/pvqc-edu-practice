@@ -1,6 +1,7 @@
 // 每個檔案依內容版本各自存放：只重新下載有變動的檔案，存到一半中斷也能接續
-const files = {"": "8d975fb33dd1", "manifest.webmanifest": "326cc9b9e138", "icon-180.png": "8ac95ed3c46f", "icon-192.png": "c960da5fb16a", "icon-512.png": "1804e8270290", "ai/": "8624fa35a8fb", "edu/": "63726ab0192e"};
-const cacheName = 'pvqc-files';
+const files = {"": "6cbea94647de", "manifest.webmanifest": "326cc9b9e138", "icon-180.png": "8ac95ed3c46f", "icon-192.png": "c960da5fb16a", "icon-512.png": "1804e8270290", "ai/": "c0b6de841f75", "edu/": "bf8b10e0749b"};
+const cacheName = 'pvqc-pages';
+const audioCache = 'pvqc-audio'; // 由頁面自己下載與清理
 const scope = self.registration.scope;
 const keyOf = path => new URL(`${path}?v=${files[path]}`, scope).href;
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -9,11 +10,14 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('pvqc-') && name !== cacheName) await caches.delete(name);
+  const old = (await caches.keys()).filter(name => name.startsWith('pvqc-') && name !== cacheName && name !== audioCache);
+  for (const name of old) await caches.delete(name);
   const cache = await caches.open(cacheName);
   const keep = new Set(Object.keys(files).map(keyOf));
   for (const request of await cache.keys()) if (!keep.has(request.url)) await cache.delete(request);
   await self.clients.claim();
+  // 舊版頁面不會自己換新，第一次升級時由這裡重新載入
+  if (old.length) for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url).catch(() => {});
 })()));
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
