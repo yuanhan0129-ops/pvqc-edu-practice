@@ -295,7 +295,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         <button type="button" class="btn primary" id="spell-play">播放</button>
         <button type="button" class="btn" id="spell-next">下一個</button>
       </div>
-      <div class="quick"><label class="stacked">練習範圍 <select id="spell-scope" class="field"></select></label><label class="check"><input type="checkbox" id="spell-read-letters">拼讀字母</label></div>
+      <div class="quick"><label class="stacked">練習範圍 <select id="spell-scope" class="field"></select></label><label class="check"><input type="checkbox" id="spell-read-letters">拼讀字母</label><label class="check"><input type="checkbox" id="spell-repeat">重複播放</label></div>
       <div id="spell-tags" class="chips"></div>
       <details class="more"><summary id="spell-summary">播放設定</summary>
       <div class="settings">
@@ -304,9 +304,10 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         <label class="stacked"><span>第 2 遍起速度 <output id="spell-slow-out"></output></span><input id="spell-slow" type="range" min="0.4" max="2" step="0.1"></label>
         <label class="stacked"><span>字母間停頓 <output id="spell-gap-out"></output></span><input id="spell-gap" type="range" min="0" max="1" step="0.1"></label>
         <label class="stacked">順序 <select id="spell-order" class="field"><option value="alpha">依順序</option><option value="random">隨機</option></select></label>
-        <div><label class="check"><input type="checkbox" id="spell-read-zh">先唸中文</label><label class="check"><input type="checkbox" id="spell-auto">自動播下一個字</label></div>
+        <div><label class="check"><input type="checkbox" id="spell-read-zh">先唸中文</label><label class="check"><input type="checkbox" id="spell-auto">自動播下一個字</label><label class="check"><input type="checkbox" id="spell-awake">播放時螢幕保持開啟</label></div>
       </div>
       </details>
+      <p class="sub">關閉螢幕後會繼續播放，可在鎖定畫面暫停或換字。</p>
       <p class="sub key">鍵盤：空白鍵播放或停止，左右鍵換字。</p>
     </section>
     <section class="panel pad section" id="study" aria-labelledby="study-title" hidden>
@@ -476,7 +477,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
 
   /* ---------- 學習紀錄 ---------- */
   const storeKey = 'pvqc-edu-v2';
-  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', groupBy: 'scene', starred: [], sort: null, smart: null, examDate: '', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, scope: 'all', order: 'alpha' } });
+  const defaults = () => ({ words: {}, known: [], groups: {}, tests: {}, heard: {}, done: {}, theme: '', groupBy: 'scene', starred: [], sort: null, smart: null, examDate: '', player: { times: 2, rate: 1, slow: 0.6, extra: 0, zh: true, letters: true, auto: true, repeat: false, awake: true, scope: 'all', order: 'alpha' } });
   let canSave = true;
   function loadStore() {
     const base = defaults();
@@ -686,6 +687,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   const tabs = [...document.querySelectorAll('.nav button')];
   function openTab(id) {
     stopSpelling();
+    if (id !== 'spelling') mediaKeys(false);
     closeDrill();
     for (const item of tabs) {
       const active = item.getAttribute('aria-controls') === id;
@@ -769,8 +771,9 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   let spellList = [];
   let spellIndex = 0;
   let spelling = false;
-  let spellRound = 1;
-  const spellRate = () => spellRound > 1 ? store.player.slow : store.player.rate;
+  let spellLap = 1;
+  let firstSpeed = true; // 正在播的音軌用第 1 遍速度，或第 2 遍起的速度
+  const spellRate = () => firstSpeed ? store.player.rate : store.player.slow;
   let builtFor = '';
   const spellSetting = () => `${byId('spell-scope').value}|${byId('spell-order').value}|${byScene()}|${[...viewTags.spell]}`;
   const spellStale = () => builtFor !== spellSetting();
@@ -783,21 +786,27 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     spellList = store.player.order === 'random' ? shuffle(pool) : [...pool];
     spellIndex = first ? Math.max(0, spellList.indexOf(first)) : 0;
     builtFor = spellSetting();
+    upcoming = null;
+    spellLap = 1;
     drawSpelling();
   }
   function drawSpelling(note = '') {
     const word = spellList[spellIndex];
     const has = Boolean(word);
-    byId('spell-progress').textContent = has ? `第 ${spellIndex + 1} 筆／共 ${spellList.length} 筆` : '';
+    byId('spell-progress').textContent = has ? `第 ${spellIndex + 1} 筆／共 ${spellList.length} 筆${spellLap > 1 ? `，第 ${spellLap} 輪` : ''}` : '';
     byId('spell-zh').textContent = has ? word.zh : '這個範圍目前沒有單字。';
     byId('spell-en').textContent = has ? word.en : '';
     byId('spell-letters').replaceChildren(...(has ? [...word.en].map(char => make('span', char === ' ' ? '' : char, char === ' ' ? 'gap' : 'letter')) : []));
     byId('spell-star').replaceChildren(...(has ? [starButton(word, `${word.en} 星號`)] : []));
     byId('spell-note').textContent = note;
-    byId('spell-prev').disabled = !has || spellIndex === 0;
-    byId('spell-next').disabled = !has || spellIndex >= spellList.length - 1;
+    drawMoves();
     byId('spell-play').disabled = !has;
     byId('spell-play').textContent = spelling ? '停止' : '播放';
+  }
+  function drawMoves() {
+    const { repeat } = store.player;
+    byId('spell-prev').disabled = !spellList.length || (!repeat && spellIndex === 0);
+    byId('spell-next').disabled = !spellList.length || (!repeat && spellIndex >= spellList.length - 1);
   }
   function highlight(target) {
     byId('spelling').querySelectorAll('.now').forEach(item => item.classList.remove('now'));
@@ -807,110 +816,199 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     stopAudio();
     if (!spelling) return;
     spelling = false;
+    carrier.pause();
+    dropReady();
+    if (media) media.playbackState = 'paused';
     keepAwake(false);
     highlight();
     byId('spell-play').textContent = '播放';
     byId('spell-note').textContent = '';
   }
-  // 整串字母是一口氣唸完的一段錄音；需要額外停頓時，才在字母之間補上靜音
-  async function spacedClip(clip, extra) {
-    const bytes = bytesOf(clip.a);
-    const audio = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(bytes.buffer);
-    const input = audio.getChannelData(0);
-    const pad = Math.round(extra * audio.sampleRate);
-    const cuts = clip.t.map(time => Math.round(time * audio.sampleRate));
-    const samples = new Int16Array(input.length + pad * cuts.length);
-    let shift = 0;
-    for (let i = 0, cut = 0; i < input.length; i += 1) {
-      if (i === cuts[cut]) { cut += 1; shift += pad; }
-      samples[i + shift] = Math.max(-1, Math.min(1, input[i])) * 32767;
-    }
+  // 手機鎖定後計時器會停擺，所以停頓直接寫進音檔：一遍合成一到兩段連續音軌，換段只靠播完事件
+  const wavRate = 44100;
+  async function samplesOf(data) {
+    const audio = await new OfflineAudioContext(1, 1, wavRate).decodeAudioData(bytesOf(data).buffer);
+    return audio.getChannelData(0);
+  }
+  function wavUrl(parts, sampleRate = wavRate) {
+    const samples = new Int16Array(parts.reduce((sum, part) => sum + part.length, 0));
+    let at = 0;
+    for (const part of parts) for (let i = 0; i < part.length; i += 1, at += 1) samples[at] = Math.max(-1, Math.min(1, part[i])) * 32767;
     const header = new DataView(new ArrayBuffer(44));
-    const text = (at, value) => [...value].forEach((char, i) => header.setUint8(at + i, char.charCodeAt(0)));
+    const text = (offset, value) => [...value].forEach((char, i) => header.setUint8(offset + i, char.charCodeAt(0)));
     text(0, 'RIFF'); header.setUint32(4, 36 + samples.byteLength, true); text(8, 'WAVEfmt ');
     header.setUint32(16, 16, true); header.setUint16(20, 1, true); header.setUint16(22, 1, true);
-    header.setUint32(24, audio.sampleRate, true); header.setUint32(28, audio.sampleRate * 2, true);
+    header.setUint32(24, sampleRate, true); header.setUint32(28, sampleRate * 2, true);
     header.setUint16(32, 2, true); header.setUint16(34, 16, true);
     text(36, 'data'); header.setUint32(40, samples.byteLength, true);
     return URL.createObjectURL(new Blob([header, samples], { type: 'audio/wav' }));
   }
-  // 播放時不讓手機自動關螢幕
+  // marks 記錄每個時間點要標示的位置：'zh'、'en'、第幾個字母，或 null（不標示）
+  async function buildRound(word, round, { zh, letters: spellOut, extra: gap, rate, slow }) {
+    const tracks = [];
+    let track;
+    const open = first => { track = { first, speed: first ? rate : slow, parts: [], marks: [], length: 0 }; tracks.push(track); };
+    const add = (samples, target) => {
+      if (target !== undefined) track.marks.push([track.length / wavRate, target]);
+      track.parts.push(samples);
+      track.length += samples.length;
+    };
+    const rest = (seconds, target) => add(new Float32Array(Math.round(seconds * wavRate)), target);
+    if (zh) { open(true); add(await samplesOf(spellAudio.zh[word.number - 1]), 'zh'); rest(0.25 * track.speed); }
+    if (!track || round > 1) open(round === 1);
+    add(await samplesOf(clips[word.number - 1]), 'en');
+    rest(0.3 * track.speed);
+    if (spellOut) {
+      const clip = spellAudio.spell[word.number - 1];
+      const input = await samplesOf(clip.a);
+      const cuts = [0, ...clip.t.map(time => Math.round(time * wavRate)), input.length];
+      for (let i = 0; i + 1 < cuts.length; i += 1) {
+        add(input.subarray(cuts[i], cuts[i + 1]), i);
+        if (gap && i + 2 < cuts.length) rest(gap);
+      }
+    }
+    rest(0.6 * track.speed, null);
+    return tracks.map(({ first, parts, marks }) => ({ first, marks, url: wavUrl(parts) }));
+  }
+  const freeTracks = tracks => tracks.forEach(track => URL.revokeObjectURL(track.url));
+  let ready = null; // 預先備好的下一遍
+  function prepareRound(word, round) {
+    const { zh, letters: spellOut, extra: gap, rate, slow } = store.player;
+    const key = JSON.stringify([word.number, round, zh, spellOut, gap, rate, slow]);
+    if (ready?.key === key) return ready.tracks;
+    dropReady();
+    const tracks = buildRound(word, round, { ...store.player });
+    tracks.catch(() => {});
+    ready = { key, tracks };
+    return tracks;
+  }
+  function dropReady() {
+    ready?.tracks.then(freeTracks, () => {});
+    ready = null;
+  }
+
+  /* 背景播放：播放期間同時循環一段無聲音檔，換段的空檔手機才不會收走播放權 */
+  const carrier = new Audio();
+  carrier.loop = true;
+  let silence = '';
+  function holdAudio() {
+    silence ||= wavUrl([new Float32Array(80000)], 8000);
+    if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch {} }
+    if (!carrier.src) carrier.src = silence;
+    carrier.play().catch(() => {});
+    // 趁使用者按下按鈕時先解鎖播放器，之後合成好音檔才能直接播
+    player.src = silence;
+    player.play().catch(() => {});
+  }
+  // 來電、拔耳機等由系統暫停時，畫面跟著回到停止狀態
+  player.addEventListener('pause', () => { if (spelling && player.paused && !player.ended) stopSpelling(); });
+  const media = navigator.mediaSession;
+  function mediaKeys(on) {
+    if (!media) return;
+    const actions = { play: () => { if (!spelling) startSpelling(); }, pause: () => stopSpelling(), previoustrack: () => moveSpelling(-1), nexttrack: () => moveSpelling(1) };
+    for (const [name, action] of Object.entries(actions)) { try { media.setActionHandler(name, on ? action : null); } catch {} }
+    if (!on) { media.metadata = null; media.playbackState = 'none'; }
+  }
+  function showOnLockScreen(word) {
+    if (!media || !window.MediaMetadata) return;
+    media.metadata = new MediaMetadata({ title: word.en, artist: word.zh, album: `${document.title.split('｜')[0]}　${spellIndex + 1}／${spellList.length}` });
+    media.playbackState = 'playing';
+  }
+
+  // 播放時不讓手機自動關螢幕（可在播放設定關閉）
   let awake = null;
   async function keepAwake(on) {
-    if (!on) { awake?.release().catch(() => {}); awake = null; return; }
+    if (!on || !store.player.awake) { awake?.release().catch(() => {}); awake = null; return; }
     try {
       const lock = await navigator.wakeLock?.request('screen');
-      if (!spelling) lock?.release(); else { awake?.release().catch(() => {}); awake = lock; }
+      if (!spelling || !store.player.awake) lock?.release(); else { awake?.release().catch(() => {}); awake = lock; }
     } catch { awake = null; }
   }
-  async function saySpelling(word, settings, live, rate) {
-    const clip = spellAudio.spell[word.number - 1];
-    const extra = settings.extra;
-    const url = extra ? await spacedClip(clip, extra) : undefined;
-    if (!live()) { if (url) URL.revokeObjectURL(url); return false; }
+  // 螢幕關閉時系統會收回鎖定，回到畫面再要一次
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && spelling) keepAwake(true); });
+
+  async function playTrack(track, live) {
     const slots = [...byId('spell-letters').children].filter(slot => /[a-z'-]/i.test(slot.textContent));
-    const starts = [0, ...clip.t.map((time, index) => time + extra * (index + 1))];
     let shown = -1;
-    const follow = setInterval(() => {
+    const follow = () => {
       if (!live()) return;
       let index = 0;
-      while (index + 1 < starts.length && player.currentTime >= starts[index + 1]) index += 1;
-      if (index !== shown) { shown = index; highlight(slots[index]); }
-    }, 30);
-    highlight(slots[0]);
-    const ok = await playClip(clip.a, rate, url);
-    clearInterval(follow);
-    if (url) URL.revokeObjectURL(url);
-    if (!live()) return false;
-    if (!ok) stopSpelling();
+      while (index + 1 < track.marks.length && player.currentTime >= track.marks[index + 1][0]) index += 1;
+      if (index === shown) return;
+      shown = index;
+      const target = track.marks[index][1];
+      highlight(typeof target === 'number' ? slots[target] : target ? byId(`spell-${target}`) : null);
+    };
+    firstSpeed = track.first;
+    const playing = playClip(null, spellRate(), track.url);
+    follow();
+    const timer = setInterval(follow, 30);
+    const ok = await playing;
+    clearInterval(timer);
     return ok;
+  }
+  // 重複播放又是隨機順序時，每輪重新洗牌，並避免同一個字連播兩次
+  let upcoming = null;
+  function nextWord() {
+    if (!store.player.auto) return null;
+    if (spellIndex < spellList.length - 1) return spellList[spellIndex + 1];
+    if (!store.player.repeat) return null;
+    if (!upcoming) {
+      upcoming = store.player.order === 'random' ? shuffle(spellList) : spellList;
+      if (upcoming.length > 1 && upcoming[0] === spellList[spellIndex]) upcoming.push(upcoming.shift());
+    }
+    return upcoming[0];
   }
   async function startSpelling() {
     stopSpelling();
     if (!spellList.length) return;
+    if (!clips.length) { byId('audio-alert').textContent = '語音還在下載，請稍後再按一次。'; return; }
     spelling = true;
+    holdAudio();
+    mediaKeys(true);
     keepAwake(true);
     const token = playToken;
     const live = () => token === playToken;
     const settings = store.player;
-    const say = async (data, target, rate) => {
-      highlight(target);
-      const ok = await playClip(data, rate);
-      if (!live()) return false;
-      if (!ok) { stopSpelling(); return false; }
-      return true;
-    };
     byId('audio-alert').textContent = '';
     while (live()) {
       const word = spellList[spellIndex];
       drawSpelling();
+      showOnLockScreen(word);
       for (let round = 1; round <= settings.times; round += 1) {
-        spellRound = round;
-        const rate = spellRate();
+        const rate = round > 1 ? settings.slow : settings.rate;
         byId('spell-note').textContent = `第 ${round} 遍／共 ${settings.times} 遍，${rate.toFixed(1)} 倍速`;
-        if (settings.zh) {
-          if (!await say(spellAudio.zh[word.number - 1], byId('spell-zh'), settings.rate)) return;
-          await pause(250); if (!live()) return;
+        let tracks;
+        try { tracks = await prepareRound(word, round); } catch {
+          if (live()) { byId('audio-alert').textContent = '播放失敗，請再按一次。'; stopSpelling(); }
+          return;
         }
-        if (!await say(clips[word.number - 1], byId('spell-en'), rate)) return;
-        await pause(300); if (!live()) return;
-        if (settings.letters && !await saySpelling(word, settings, live, spellRate())) return;
-        highlight();
-        await pause(600); if (!live()) return;
+        if (!live()) return; // 停止時 dropReady 會收掉這份音檔
+        ready = null;
+        const after = round < settings.times ? word : nextWord();
+        if (after) prepareRound(after, round < settings.times ? round + 1 : 1);
+        for (const track of tracks) {
+          const ok = await playTrack(track, live);
+          if (ok && live()) continue;
+          freeTracks(tracks);
+          if (live()) stopSpelling();
+          return;
+        }
+        freeTracks(tracks);
       }
-      if (!settings.auto || spellIndex >= spellList.length - 1) {
-        const finished = settings.auto;
-        spelling = false;
-        keepAwake(false);
-        if (finished && groupById.has(settings.scope) && !viewTags.spell.size) { store.heard[settings.scope] = true; save(); }
-        drawSpelling(finished ? '這個範圍播完了。' : '');
+      const last = spellIndex >= spellList.length - 1;
+      if (last && settings.auto && groupById.has(settings.scope) && !viewTags.spell.size) { store.heard[settings.scope] = true; save(); }
+      if (!nextWord()) {
+        stopSpelling();
+        drawSpelling(settings.auto ? '這個範圍播完了。' : '');
         return;
       }
-      spellIndex += 1;
+      if (last) { spellList = upcoming; upcoming = null; spellIndex = 0; spellLap += 1; } else spellIndex += 1;
     }
   }
   function moveSpelling(step) {
-    const next = spellIndex + step;
+    let next = spellIndex + step;
+    if (store.player.repeat && spellList.length) next = (next + spellList.length) % spellList.length;
     if (next < 0 || next >= spellList.length) return;
     const resume = spelling;
     stopSpelling();
@@ -946,7 +1044,17 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
   byId('spell-gap').addEventListener('input', event => { store.player.extra = Number(event.target.value); showPlayerSettings(); save(); });
   byId('spell-read-zh').addEventListener('change', event => { store.player.zh = event.target.checked; save(); });
   byId('spell-read-letters').addEventListener('change', event => { store.player.letters = event.target.checked; showPlayerSettings(); save(); });
-  byId('spell-auto').addEventListener('change', event => { store.player.auto = event.target.checked; save(); });
+  byId('spell-auto').addEventListener('change', event => {
+    store.player.auto = event.target.checked;
+    if (!store.player.auto) { store.player.repeat = false; byId('spell-repeat').checked = false; }
+    drawMoves(); save();
+  });
+  byId('spell-repeat').addEventListener('change', event => {
+    store.player.repeat = event.target.checked;
+    if (store.player.repeat) { store.player.auto = true; byId('spell-auto').checked = true; }
+    drawMoves(); save();
+  });
+  byId('spell-awake').addEventListener('change', event => { store.player.awake = event.target.checked; keepAwake(spelling); save(); });
 
   /* ---------- 單字卡 ---------- */
   function spellingField() {
@@ -2020,6 +2128,8 @@ __APP_JS__
   byId('spell-read-zh').checked = store.player.zh;
   byId('spell-read-letters').checked = store.player.letters;
   byId('spell-auto').checked = store.player.auto;
+  byId('spell-repeat').checked = store.player.repeat;
+  byId('spell-awake').checked = store.player.awake;
   byId('spell-order').value = store.player.order;
   byId('exam-date').value = store.examDate;
   byId('group-by').value = byScene() ? 'scene' : 'alpha';

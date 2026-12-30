@@ -1,5 +1,5 @@
 // 每個檔案依內容版本各自存放：只重新下載有變動的檔案，存到一半中斷也能接續
-const files = {"": "6cbea94647de", "manifest.webmanifest": "326cc9b9e138", "icon-180.png": "8ac95ed3c46f", "icon-192.png": "c960da5fb16a", "icon-512.png": "1804e8270290", "ai/": "c0b6de841f75", "edu/": "bf8b10e0749b"};
+const files = {"": "6cbea94647de", "manifest.webmanifest": "326cc9b9e138", "icon-180.png": "8ac95ed3c46f", "icon-192.png": "c960da5fb16a", "icon-512.png": "1804e8270290", "ai/": "965f5d8bf453", "edu/": "1b8e1e2b427e"};
 const cacheName = 'pvqc-pages';
 const audioCache = 'pvqc-audio'; // 由頁面自己下載與清理
 const scope = self.registration.scope;
