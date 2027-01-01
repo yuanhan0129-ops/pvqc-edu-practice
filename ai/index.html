@@ -360,7 +360,7 @@
       <h3>分組進度</h3>
       <div id="groups" class="groups"></div>
       <h3>錯題</h3>
-      <p class="sub">選擇題和拼寫分開計算，各自連續答對 2 次才移出。舊紀錄分不出題型，兩邊都要答對。快速分類拼錯的字列入 B、C，不列入錯題。</p>
+      <p class="sub">選擇題和拼寫分開計算，各自連續答對 2 次才移出。舊紀錄分不出題型，兩邊都要答對。快速分類拼錯的字列入 B、C，不列入錯題。不小心考到還沒讀的字，可以按「移除錯題」：從沒答對過的字會回到「還沒測過」，答對過的字保留作答次數。</p>
       <div id="weak-actions" class="actions" style="margin-top:10px"><button type="button" class="btn primary" id="weak-spell">拼讀錯題</button><button type="button" class="btn" id="weak-test">拼寫錯題</button></div>
       <ul id="weak-list" class="review list-scroll"></ul>
     </section>
@@ -544,6 +544,37 @@
   }
   const isSpellWeak = word => spellOf(word).weak;
   const isWeak = word => Boolean(store.words[word.en]?.weak) || isSpellWeak(word);
+  // 移除錯題：從沒答對過的字整筆清掉，回到「還沒測過」；答對過的字只取消錯題標記與複習日
+  function dropWeak(word) {
+    const item = store.words[word.en];
+    if (!item) return;
+    if (!item.right) delete store.words[word.en];
+    else {
+      item.sp = { ...spellOf(word), weak: false, due: '' };
+      item.weak = false;
+    }
+    const smart = store.smart;
+    if (smart && [smart.retry, smart.due].some(list => list?.includes(word.en))) {
+      for (const key of ['queue', 'retry', 'due']) smart[key] = (smart[key] || []).filter(en => en !== word.en);
+    }
+    save();
+  }
+  // 按一下移除，再按一下復原
+  function dropButton(word, changed = () => {}) {
+    let old = '';
+    const control = button('移除錯題', () => {
+      if (old) { const item = JSON.parse(old); if (item) store.words[word.en] = item; old = ''; save(); }
+      else { old = JSON.stringify(store.words[word.en] || null); dropWeak(word); }
+      const gone = Boolean(old);
+      control.textContent = gone ? '已移除，復原' : '移除錯題';
+      control.dataset.gone = gone ? '1' : '';
+      label();
+      changed();
+    }, 'small');
+    const label = () => control.setAttribute('aria-label', `${word.en}，${control.textContent}`);
+    label();
+    return control;
+  }
   const levelWords = level => words.filter(word => spellOf(word).level === level);
   const groupSize = 25;
   // 分組：依情境（單字帶有 scene 時才有）或依字母。兩種分組的編號不同，進度分開保存
@@ -1452,6 +1483,8 @@
     }
     if (mistakes.length) {
       const review = make('ol', undefined, 'review');
+      const drops = [];
+      const dropAll = button('這次的錯題全部移除', () => drops.filter(control => !control.dataset.gone).forEach(control => control.click()), 'small');
       for (const mistake of mistakes) {
         const word = mistake.question.word;
         const row = make('li');
@@ -1460,11 +1493,16 @@
         if (mistake.question.mode === modes.spell && mistake.response !== '未作答') row.append(...diffBox(word, mistake.response));
         row.append(...noteBox(word));
         const tools = make('div', undefined, 'actions');
-        tools.append(soundButton(word, '播放發音'), starButton(word, `${word.en} 星號`));
+        const drop = dropButton(word, () => { dropAll.disabled = drops.every(control => control.dataset.gone); });
+        drops.push(drop);
+        tools.append(soundButton(word, '播放發音'), starButton(word, `${word.en} 星號`), drop);
         row.append(tools);
         review.append(row);
       }
-      summary.append(make('h3', '錯題複習'), review);
+      const bulk = make('div', undefined, 'actions');
+      bulk.append(dropAll);
+      bulk.style.marginTop = '10px';
+      summary.append(make('h3', '錯題複習'), make('p', '不小心考到還沒讀的字，可以移出錯題。這次的分數不會變。', 'sub'), bulk, review);
     } else if (!unanswered) summary.append(make('p', '這次全答對。'));
     const actions = make('div', undefined, 'actions');
     if (quiz.group && !unanswered) {
@@ -1571,17 +1609,23 @@
     if (start) startExam();
   }
   const stars = value => value === undefined ? '未測' : `${'★'.repeat(value >= .9 ? 3 : value >= .7 ? 2 : value >= .4 ? 1 : 0).padEnd(3, '☆')} ${Math.round(value * 100)}%`;
-  function drawRecords() {
+  function drawTotals() {
     const items = Object.entries(store.words).filter(([en]) => byEnglish.has(en));
     const right = items.reduce((sum, [, item]) => sum + item.right, 0);
     const total = items.reduce((sum, [, item]) => sum + item.right + item.wrong, 0);
-    const weak = words.filter(isWeak).sort((a, b) => store.words[b.en].wrong - store.words[a.en].wrong);
+    const weak = words.filter(isWeak);
     byId('save-warning').hidden = canSave;
+    byId('weak-actions').hidden = !weak.length;
+    byId('weak-test').disabled = !words.some(isSpellWeak);
     byId('totals').replaceChildren(...[
       ['已測過', `${items.length}／${words.length}`], ['整體答對率', total ? `${Math.round(right / total * 100)}%` : '–'],
       ['目前錯題', weak.length], ['已背好', known.size], ['星號', starred.size],
       ...['A', 'B', 'C'].map(level => [`拼寫 ${level} 級`, levelWords(level).length]), ['拼寫未分類', levelWords('').length], ['平均拼對秒數', averageSeconds() || '–'],
     ].map(([label, value]) => { const box = make('div'); box.append(make('strong', value), make('span', label)); return box; }));
+  }
+  function drawRecords() {
+    drawTotals();
+    const weak = words.filter(isWeak).sort((a, b) => store.words[b.en].wrong - store.words[a.en].wrong);
 
     byId('target-rows').replaceChildren(...['spell', 'en-zh', 'hear-zh', 'hear-en', 'zh-hear', 'en-hear'].map(type => {
       const row = make('tr');
@@ -1614,13 +1658,14 @@
       return box;
     }));
 
-    byId('weak-actions').hidden = !weak.length;
-    byId('weak-test').disabled = !words.some(isSpellWeak);
     byId('weak-list').replaceChildren(...(weak.length ? weak.map(word => {
       const row = make('li');
       const item = store.words[word.en];
       const missed = spellOf(word).wrong;
       row.append(make('strong', word.en), make('div', `${word.zh}　拼寫錯 ${missed} 次，選擇或舊紀錄錯 ${item.wrong - missed} 次`));
+      const tools = make('div', undefined, 'actions');
+      tools.append(dropButton(word, drawTotals));
+      row.append(tools);
       return row;
     }) : [make('li', '目前沒有錯題。')]));
   }
