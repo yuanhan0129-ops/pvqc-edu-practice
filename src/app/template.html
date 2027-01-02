@@ -453,10 +453,10 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       ...(phrase ? [['搭配', `${phrase.en.replace(word.en, blank(word.en))}（${phrase.zh}）`]] : [])]);
   }
   // 對照正確拼法與輸入，標出漏掉和多打的字母
-  function diffBox(word, typed) {
+  function diffBox(word, typed, exact = false) {
     const a = [...word.en];
     const b = [...typed];
-    const same = (i, j) => a[i].toLowerCase() === b[j].toLowerCase();
+    const same = (i, j) => exact ? a[i] === b[j] : a[i].toLowerCase() === b[j].toLowerCase();
     const size = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
     for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) size[i][j] = same(i, j) ? size[i + 1][j + 1] + 1 : Math.max(size[i + 1][j], size[i][j + 1]);
     // 對得上的字母不到一半就不逐字母標，直接看正確拼法
@@ -1217,6 +1217,62 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     return shuffle(choices);
   }
 
+  /* 正式模式：抽題、選項與判定照原廠程式，一般練習不使用 */
+  const official = {
+    quota: extra.official.quota,
+    fake: extra.official.fake,
+    words: extra.official.words.map(([en, zh, avoid, rank]) => ({ word: byEnglish.get(en), en, zh, avoid, rank })),
+  };
+  // 原廠的亂數上限不含最後一筆，所以最後一個字不會出現
+  const officialPool = official.words.slice(0, -1);
+  const officialTargets = officialPool.filter(item => item.en.length >= 6 && item.en !== item.en.toUpperCase());
+  const officialZh = new Map(official.words.map(item => [item.en, item.zh]));
+  const randomOf = list => list[Math.floor(Math.random() * list.length)];
+  // 測驗四的假字：片語只改最長的字，從第 2～4 個變化開始取 3 個
+  function fakeWords(en) {
+    const parts = en.split(' ');
+    const at = parts.reduce((best, part, i) => part.length > parts[best].length ? i : best, 0);
+    const target = parts[at];
+    const list = [];
+    for (let i = 0; i < target.length && list.length < 9; i += 1) {
+      const letter = target[i];
+      for (const swap of official.fake[letter.toLowerCase()] || []) {
+        const changed = target.slice(0, i) + (letter === letter.toLowerCase() ? swap : swap.toUpperCase()) + target.slice(i + 1);
+        list.push(parts.map((part, j) => j === at ? changed : part).join(' '));
+      }
+    }
+    const picked = [];
+    for (let i = 1 + Math.floor(Math.random() * 3); picked.length < 3; i += 1) {
+      for (const earlier of picked) if (list[i] === earlier) { if (i < 9) i += 1; else list[9] = 'computer'; }
+      picked.push(list[i]);
+    }
+    return picked;
+  }
+  function officialOptions(target, mode) {
+    const allowed = officialPool.filter(item => item !== target && !target.avoid.includes(item.en));
+    const order = [];
+    while (order.length < 3) {
+      const item = randomOf(allowed);
+      if (!order.includes(item)) order.push(item);
+    }
+    const slot = Math.floor(Math.random() * 4);
+    order[3] = order[slot];
+    order[slot] = target;
+    if (mode.options !== 'en') return order.map(item => item.word);
+    const fakes = fakeWords(target.en);
+    return order.map(item => item === target ? target.word : { en: fakes.shift() });
+  }
+  function officialQuestions(mode, count) {
+    const left = {};
+    const used = new Set();
+    return Array.from({ length: count }, () => {
+      const target = randomOf(officialTargets.filter(item => !used.has(item) && (!official.quota || (left[item.rank] ?? official.quota) > 0)));
+      used.add(target);
+      left[target.rank] = (left[target.rank] ?? official.quota) - 1;
+      return { word: target.word, mode, options: mode.options ? officialOptions(target, mode) : [] };
+    });
+  }
+
   let quiz = null;
   let clock = 0;
   let pick = null;
@@ -1238,6 +1294,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     byId('test-mode').focus();
   }
   const isFull = () => byId('test-mode').value === 'full';
+  const isOfficial = () => isFull() || (byId('test-timed').checked && !viewTags.test.size && byId('test-scope').value === 'all' && byId('test-count').value === '100' && byId('test-mode').value !== 'mixed');
   function plannedCount() {
     if (isFull()) return 100;
     const available = viewWords('test', byId('test-scope').value).length;
@@ -1251,7 +1308,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const seconds = Math.round(count * (mode ? mode.seconds : 7));
     for (const id of ['test-scope', 'test-count', 'test-timed']) byId(id).disabled = isFull();
     byId('test-tags').hidden = isFull();
-    byId('test-info').textContent = isFull() ? '測驗一 20 分鐘，測驗二～六各 10 分鐘，每項從全部單字隨機抽 100 題。沒做完 100 題，該項以 0 分計。' : !count ? '這個範圍目前沒有單字。'
+    byId('test-info').textContent = isOfficial() ? `${isFull() ? '測驗一 20 分鐘，測驗二～六各 10 分鐘，每項 100 題。' : `共 100 題，限時 ${seconds / 60} 分鐘。`}抽題、選項與判定照原廠程式：不考少於 6 個字元或全大寫的字，拼寫要連大小寫都相同，不能略過。沒做完 100 題，該項以 0 分計。` : !count ? '這個範圍目前沒有單字。'
       : timed ? `共 ${count} 題，限時約 ${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒。作答時不顯示對錯。`
         : `共 ${count} 題，不限時。每題會立刻顯示對錯，拼錯要重打一次。`;
     byId('test-start').disabled = !count;
@@ -1293,22 +1350,30 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const question = quiz.questions[quiz.answers.length];
     const { word, mode, options } = question;
     const number = quiz.answers.length + 1;
+    const strict = quiz.official;
+    const zhOf = item => strict ? officialZh.get(item.en) : item.zh;
     const head = make('div', undefined, 'question-head');
     const tools = make('span', undefined, 'tools');
     head.append(make('span', `${mode.test}　${mode.title}`), tools);
+    if (strict) {
+      const right = quiz.answers.filter(item => item.correct).length;
+      const tally = make('span', undefined, 'tally');
+      tally.append('對：', make('b', right, 'good'), ' 題　錯：', make('b', quiz.answers.length - right, 'wrong'), ' 題');
+      tools.append(tally);
+    }
     tools.append(make('span', `第 ${number}／${quiz.questions.length} 題`));
     if (quiz.deadline) {
       const time = make('span', timeText(quiz.deadline - Date.now()), 'clock');
       time.id = 'clock';
       tools.append(time);
     }
-    tools.append(starButton(word));
+    if (!strict) tools.append(starButton(word));
     const progress = make('progress', undefined, 'progress');
     progress.max = quiz.questions.length;
     progress.value = quiz.answers.length;
     progress.setAttribute('aria-label', '已完成題數');
     const box = make('div', undefined, 'question');
-    const heading = make('h3', mode.prompt ? word[mode.prompt] : '請聽發音', 'prompt');
+    const heading = make('h3', mode.prompt ? (mode.prompt === 'zh' ? zhOf(word) : word.en) : '請聽發音', 'prompt');
     heading.tabIndex = -1;
     if (mode.prompt === 'en') heading.lang = 'en';
     box.append(heading);
@@ -1318,8 +1383,8 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     response.setAttribute('role', 'status');
     const more = make('div');
     const skip = button(quiz.deadline ? '略過' : '不會，看答案', () => answer(false, '未作答', true));
-    const quit = button(series ? '停止測驗' : '離開測驗', () => {
-      if (!series) { resetExam(); return; }
+    const quit = button(strict ? '停止測驗' : '離開測驗', () => {
+      if (!strict) { resetExam(); return; }
       if (quit.dataset.sure) { drawResult(); return; }
       quit.dataset.sure = '1';
       quit.textContent = '確定停止？本項 0 分';
@@ -1369,14 +1434,25 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
 
     if (!mode.options) {
       input = spellingField();
-      actions.append(input, submit('送出答案'), ...(quiz.deadline ? [] : [hint]), skip, quit);
+      actions.append(input, submit('送出答案'), ...(quiz.deadline ? [] : [hint]), ...(strict ? [] : [skip]), quit);
+      if (strict) {
+        // 原廠會顯示已輸入字數與總字元數；按 Ctrl 或 Command 會清空，也就不能貼上
+        const size = make('p', undefined, 'info');
+        const showSize = () => { size.textContent = `答題區（${input.value.length}／${word.en.length}）`; };
+        showSize();
+        box.append(size);
+        input.addEventListener('input', showSize);
+        input.addEventListener('keydown', event => { if (event.ctrlKey || event.metaKey) { input.value = ''; showSize(); } });
+        for (const type of ['paste', 'drop']) input.addEventListener(type, event => event.preventDefault());
+      }
       if (!quiz.deadline && infoLine(word)) box.append(make('p', infoLine(word), 'info'));
       form.addEventListener('submit', event => {
         event.preventDefault();
-        const text = input.value.trim();
+        // 手機鍵盤會自動把 ' 換成彎引號，先還原再比對
+        const text = strict ? input.value.replace(/[’‘]/g, "'") : input.value.trim();
         if (!text) return;
         if (state === 'open') {
-          const correct = correctSpelling(word, text);
+          const correct = strict ? text === word.en : correctSpelling(word, text);
           if (!quiz.deadline && !correct && synonymOf(word, text)) { response.textContent = synonymText; input.select(); return; }
           answer(correct && !hinted, text);
         }
@@ -1391,25 +1467,26 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
       controls = options.map((choice, index) => {
         const choose = button(undefined, () => {
           choose.dataset.chosen = '1';
-          answer(choice === word, choice[mode.options === 'zh' ? 'zh' : 'en']);
+          answer(choice === word, mode.options === 'zh' ? zhOf(choice) : choice.en);
         }, 'pick');
-        const label = make('span', mode.options === 'audio' ? `發音 ${letters[index]}` : choice[mode.options]);
+        const label = make('span', mode.options === 'audio' ? `發音 ${strict ? index + 1 : letters[index]}` : mode.options === 'zh' ? zhOf(choice) : choice.en);
         if (mode.options === 'en') label.lang = 'en';
         choose.append(make('span', index + 1, 'slot'), label);
         if (mode.options === 'audio') {
           const row = make('div', undefined, 'actions');
-          row.append(soundButton(choice, `重播發音 ${letters[index]}`, true), choose);
+          row.append(soundButton(choice, `重播發音 ${strict ? index + 1 : letters[index]}`, true), choose);
           picks.append(row);
         } else picks.append(choose);
         return choose;
       });
       pick = index => controls[index]?.click();
-      actions.append(skip, quit);
+      actions.append(...(strict ? [] : [skip]), quit);
       form.append(picks);
       if (mode.options === 'audio') replay = () => playOptions(question, controls);
       else if (!mode.prompt) replay = () => play(word);
-      if (replay) {
-        const again = button('重播（S）', () => replay());
+      // 原廠測驗五、六只能逐一重播，沒有整組重播
+      if (replay && !(strict && mode.options === 'audio')) {
+        const again = button(strict ? '重播（F10）' : '重播（S）', () => replay());
         box.append(again);
       }
     }
@@ -1423,6 +1500,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     content.replaceChildren(head, progress, box, form);
     if (input) input.focus(); else heading.focus();
     if (replay && auto) replay();
+    if (strict && mode.options === 'audio') replay = null;
   }
 
   document.addEventListener('keydown', event => {
@@ -1431,7 +1509,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     if (event.target.matches?.('input, select, textarea') || byId('clear-dialog').open) return;
     if (!byId('exam').hidden && quiz) {
       if (pick && /^[1-4]$/.test(event.key)) { event.preventDefault(); pick(Number(event.key) - 1); }
-      else if (replay && event.code === 'KeyS') { event.preventDefault(); replay(); }
+      else if (replay && !quiz.official && event.code === 'KeyS') { event.preventDefault(); replay(); }
     } else if (!byId('spelling').hidden) {
       if (event.code === 'Space' && !event.target.matches?.('button')) { event.preventDefault(); byId('spell-play').click(); }
       else if (event.key === 'ArrowRight') moveSpelling(1);
@@ -1479,8 +1557,8 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
         const word = mistake.question.word;
         const row = make('li');
         row.append(make('strong', word.en), make('div', word.zh), make('div', `你的答案為 ${mistake.response}`, 'sub'));
-        if (mistake.question.mode === modes.spell && word.alternate) row.append(make('div', `拼寫替代答案為 ${word.alternate.split(',').join('、')}`, 'sub'));
-        if (mistake.question.mode === modes.spell && mistake.response !== '未作答') row.append(...diffBox(word, mistake.response));
+        if (mistake.question.mode === modes.spell && word.alternate && !quiz.official) row.append(make('div', `拼寫替代答案為 ${word.alternate.split(',').join('、')}`, 'sub'));
+        if (mistake.question.mode === modes.spell && mistake.response !== '未作答') row.append(...diffBox(word, mistake.response, quiz.official));
         row.append(...noteBox(word));
         const tools = make('div', undefined, 'actions');
         const drop = dropButton(word, () => { dropAll.disabled = drops.every(control => control.dataset.gone); });
@@ -1555,7 +1633,8 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     const pool = shuffle(Object.keys(modes));
     const source = series ? words : viewWords('test', scope);
     const picked = !series && viewTags.test.size > 0;
-    const questions = shuffle(source).slice(0, count).map((word, index) => {
+    const strict = timed && !picked && scope === 'all' && count === 100 && type !== 'mixed';
+    const questions = strict ? officialQuestions(modes[type], count) : shuffle(source).slice(0, count).map((word, index) => {
       const mode = modes[type === 'mixed' ? pool[index % pool.length] : type];
       return { word, mode, options: mode.options ? choiceWords(word, mode) : [] };
     });
@@ -1563,7 +1642,7 @@ __APP_HEAD__<script>try { const mode = JSON.parse(localStorage.getItem('pvqc-edu
     quiz = {
       type, questions, answers: [], started: Date.now(),
       deadline: timed ? Date.now() + limit : 0,
-      official: timed && !picked && scope === 'all' && count === 100 && type !== 'mixed',
+      official: strict,
       group: !picked && groupById.has(scope) && type !== 'mixed' && count === scopeWords(scope).length ? scope : '',
     };
     setup.hidden = true;

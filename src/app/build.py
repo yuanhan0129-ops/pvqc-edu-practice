@@ -21,7 +21,9 @@ def supplement(folder, names):
     hints, phrases, confusables = (json.loads((folder / f'{name}.json').read_text()) for name in ('hints', 'phrases', 'confusables'))
     assert {*hints, *phrases, *(en for group in confusables for en in group)} <= names
     hints = {en: item for en, item in hints.items() if 'status' not in item}
-    return json.dumps({'hints': hints, 'phrases': phrases, 'confusables': confusables}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    official = json.loads((folder / 'official.json').read_text())  # 原廠程式的字序、釋義、避開清單、級別與假字替換表
+    assert {row[0] for row in official['words']} == names
+    return json.dumps({'hints': hints, 'phrases': phrases, 'confusables': confusables, 'official': official}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 page = (here / 'template.html').read_text()
 for key, value in (('__WORD_DATA__', words), ('__AUDIO_DATA__', (work / 'audio.json').read_text()), ('__SPELL_DATA__', (work / 'spell-audio.json').read_text()),
                    ('__EXTRA_DATA__', supplement(here, {r['en'] for r in rows}))):
